@@ -2,6 +2,7 @@
   "name": "@tidaltolabs/markdown-theme-pixyll",
   "version": "0.1.0",
   "type": "module",
+  "private": true,
   "repository": {
     "type": "git",
     "url": "git+https://github.com/TidaltoLabs/markdown-themes.git"

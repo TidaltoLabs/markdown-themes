@@ -11,6 +11,9 @@ export function extractReleaseNotes(tag, manifests, changelog) {
   }
   const version = tag.slice(1);
   for (const manifest of manifests) {
+    if (manifest.private) {
+      throw new Error(`${manifest.name} 仍为本地候选包`);
+    }
     if (manifest.version !== version) {
       throw new Error(`${manifest.name} 的版本 ${manifest.version} 与标签 ${tag} 不一致`);
     }
