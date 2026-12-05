@@ -1,0 +1,7 @@
+_refs/
+node_modules/
+dist/
+coverage/
+artifacts/
+test-results/
+.DS_Store
