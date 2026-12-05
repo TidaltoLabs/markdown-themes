@@ -22,7 +22,7 @@ updated: 2026-12-05
 
 - [官方] Typora 的默认主题仓提供主题 CSS 和 README，仓库根目录未列出适用全部主题的许可证。 [Typora 默认主题源码](https://github.com/typora/typora-default-themes)
 - [官方] Typora 的署名页列出 Pixyll 原作的 MIT 许可。现有 `pixyll.css` 包含该署名。 [Typora 署名](https://support.typora.io/Acknowledgement/#pixyll)
-- [待确认] GitHub、Whitey 的 CSS 和三套主题共同使用的 `typora-base.css` 缺少明确的独立再分发授权。现有资产保留原署名，三个包目前用于本地制品和宿主等效验证。
+- [项目确认] 项目维护方于 2026-12-05 确认三套 Typora 派生主题可随独立 npm 包分发。发布保留 CSS、字体和基础样式的原署名、来源及随附许可记录。
 
 ## 实施取证
 

@@ -1,8 +1,7 @@
 {
   "name": "@tidaltolabs/markdown-theme-whitey",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
-  "private": true,
   "repository": {
     "type": "git",
     "url": "git+https://github.com/TidaltoLabs/markdown-themes.git"
