@@ -1,0 +1,22 @@
+{
+  "name": "@tidaltolabs/markdown-theme-assets",
+  "version": "0.2.0",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TidaltoLabs/markdown-themes.git"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "license": "GPL-3.0-or-later WITH Font-exception-2.0",
+  "exports": {
+    "./*": "./*"
+  },
+  "files": [
+    "official-fonts"
+  ]
+}
