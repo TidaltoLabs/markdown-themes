@@ -13,6 +13,6 @@ for (const name of process.argv.slice(2).filter(name => name.startsWith("markdow
     readCss: file => readThemeCss(dirname(path), file),
     assetUrl: (id, file) => "/theme/" + id + "/" + file });
 }
-assert.equal(engine.list().length, 14);
+assert.equal(engine.list().length, 15);
 for (const { id } of engine.list()) assert.ok((await engine.getCss(id)).length > 20);
 assert.ok(require.resolve("@tidaltolabs/markdown-theme-assets/official-fonts/fonts.css"));

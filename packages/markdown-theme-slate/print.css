@@ -1,0 +1,58 @@
+/* Slate 主题打印与分页介质样式 */
+@media print {
+  html,
+  body {
+    margin: 0;
+    background: #fff;
+  }
+
+  #write,
+  .md-theme-write {
+    width: auto;
+    max-width: none;
+  }
+
+  #write h1,
+  #write h2,
+  #write h3,
+  #write h4,
+  #write h5,
+  #write h6,
+  .md-theme-write h1,
+  .md-theme-write h2,
+  .md-theme-write h3,
+  .md-theme-write h4,
+  .md-theme-write h5,
+  .md-theme-write h6 {
+    break-after: avoid-page;
+  }
+
+  /* 允许长表格跨页拆行，仅保护单行、引用、代码块和媒体不被腰斩 */
+  #write tr,
+  #write blockquote,
+  #write figure,
+  #write img,
+  #write svg,
+  .md-theme-write tr,
+  .md-theme-write blockquote,
+  .md-theme-write figure,
+  .md-theme-write img,
+  .md-theme-write svg {
+    break-inside: avoid-page;
+  }
+
+  #write pre,
+  #write .md-fences,
+  .md-theme-write pre,
+  .md-theme-write .md-fences {
+    white-space: pre-wrap;
+    word-break: break-word;
+    box-shadow: none;
+  }
+
+  #write a,
+  .md-theme-write a {
+    color: var(--slate-accent);
+    text-decoration: none;
+  }
+}

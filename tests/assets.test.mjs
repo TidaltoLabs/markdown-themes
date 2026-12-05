@@ -9,12 +9,12 @@ import { readThemeCss, resolveThemeFile } from "../packages/markdown-themes-engi
 const root = fileURLToPath(new URL("../packages", import.meta.url));
 const ids = [
   "enterprise-red-simple", "formal-feasibility", "formal-regulation", "formal-report",
-  "gov-red-letter", "gov-red-standard", "red-briefing", "tender-blind",
+  "gov-red-letter", "gov-red-standard", "red-briefing", "slate", "tender-blind",
   "tender-business-blue", "tender-classic", "typora-github", "typora-like",
   "typora-pixyll", "typora-whitey"
 ];
 
-test("14 套独立主题保持 ID、清单、引用资源与相应许可", async () => {
+test("15 套独立主题保持 ID、清单、引用资源与相应许可", async () => {
   const folders = (await readdir(root)).filter(folder => folder.startsWith("markdown-theme-") && folder !== "markdown-theme-assets");
   const engine = createThemeEngine();
   for (const folder of folders) {
