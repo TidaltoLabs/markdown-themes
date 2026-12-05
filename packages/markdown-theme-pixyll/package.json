@@ -1,0 +1,35 @@
+{
+  "name": "@tidaltolabs/markdown-theme-pixyll",
+  "version": "0.1.0",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TidaltoLabs/markdown-themes.git"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "license": "SEE LICENSE IN NOTICE.md",
+  "exports": {
+    ".": "./theme.json",
+    "./theme.json": "./theme.json",
+    "./*": "./*"
+  },
+  "files": [
+    "pixyll.css",
+    "pixyll/lato-v14-latin-300.woff",
+    "pixyll/lato-v14-latin-300italic.woff",
+    "pixyll/lato-v14-latin-900.woff",
+    "pixyll/lato-v14-latin-900italic.woff",
+    "pixyll/merriweather-v19-latin-300.woff",
+    "pixyll/merriweather-v19-latin-300italic.woff",
+    "pixyll/merriweather-v19-latin-700.woff",
+    "pixyll/merriweather-v19-latin-700italic.woff",
+    "theme.json",
+    "typora-base.css",
+    "NOTICE.md"
+  ]
+}

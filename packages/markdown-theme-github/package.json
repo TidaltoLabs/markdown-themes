@@ -1,0 +1,32 @@
+{
+  "name": "@tidaltolabs/markdown-theme-github",
+  "version": "0.1.0",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TidaltoLabs/markdown-themes.git"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "license": "SEE LICENSE IN NOTICE.md",
+  "exports": {
+    ".": "./theme.json",
+    "./theme.json": "./theme.json",
+    "./*": "./*"
+  },
+  "files": [
+    "github.css",
+    "github/OPEN-SANS-LICENSE.txt",
+    "github/open-sans-v17-latin-ext_latin-700.woff2",
+    "github/open-sans-v17-latin-ext_latin-700italic.woff2",
+    "github/open-sans-v17-latin-ext_latin-italic.woff2",
+    "github/open-sans-v17-latin-ext_latin-regular.woff2",
+    "theme.json",
+    "typora-base.css",
+    "NOTICE.md"
+  ]
+}

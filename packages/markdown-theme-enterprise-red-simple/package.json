@@ -1,0 +1,27 @@
+{
+  "name": "@tidaltolabs/markdown-theme-enterprise-red-simple",
+  "version": "0.1.0",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TidaltoLabs/markdown-themes.git"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "license": "Apache-2.0",
+  "exports": {
+    ".": "./theme.json",
+    "./theme.json": "./theme.json",
+    "./*": "./*"
+  },
+  "files": [
+    "print.css",
+    "theme.css",
+    "theme.json",
+    "LICENSE"
+  ]
+}

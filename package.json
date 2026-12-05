@@ -1,0 +1,25 @@
+{
+  "name": "tidaltolabs-markdown-themes-workspace",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.5.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "pnpm -r --if-present run build",
+    "typecheck": "pnpm -r --if-present run typecheck",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:assets": "node --test tests/assets.test.mjs",
+    "check": "pnpm run build && pnpm run typecheck && pnpm run test:coverage && pnpm run test:assets"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "@types/markdown-it": "14.1.2",
+    "@vitest/coverage-v8": "4.1.12",
+    "markdown-it": "14.3.3",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12"
+  }
+}
