@@ -9,6 +9,8 @@ updated: 2026-12-05
 
 ## [Unreleased]
 
+- 新增通用现代石板蓝灰主题 `@tidaltolabs/markdown-theme-slate`（`slate`），支持 `#write` 与 `.md-theme-write` 双根选择器、Tailwind Preflight 兼容排版及打印跨页约束。
+
 ## [0.2.0] - 2026-12-05
 
 - 增加主题注册、实例默认主题、按次切换和 markdown-it 文档容器接口。

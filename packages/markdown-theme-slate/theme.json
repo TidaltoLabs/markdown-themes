@@ -1,0 +1,44 @@
+{
+  "manifestVersion": 1,
+  "id": "slate",
+  "name": "Slate",
+  "version": "1.0.0",
+  "description": "现代石板蓝灰风格主题，适用于技术文档、分析报告与知识库阅读。",
+  "author": "TidaltoLabs",
+  "license": "Apache-2.0",
+  "entry": "theme.css",
+  "print": "print.css",
+  "domPreset": "generic",
+  "defaultFontSize": "14px",
+  "supportedFeatures": [
+    "code",
+    "table",
+    "task-list",
+    "footnote",
+    "katex",
+    "mermaid",
+    "echarts"
+  ],
+  "docxStyle": {
+    "preset": "technical"
+  },
+  "docxFonts": {
+    "faces": [
+      {
+        "family": "FandolHei",
+        "aliases": ["PingFang SC", "Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei"],
+        "source": "theme-shared:official-fonts/FandolHei-Regular.woff2",
+        "weight": 400,
+        "license": "GPL-3.0-or-later WITH Font-exception-2.0"
+      },
+      {
+        "family": "FandolHei",
+        "aliases": ["PingFang SC", "Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei"],
+        "source": "theme-shared:official-fonts/FandolHei-Regular.woff2",
+        "weight": 700,
+        "license": "GPL-3.0-or-later WITH Font-exception-2.0"
+      }
+    ]
+  },
+  "bundled": true
+}

@@ -11,6 +11,7 @@
 | `gov-red-letter` | `@tidaltolabs/markdown-theme-gov-red-letter` |
 | `gov-red-standard` | `@tidaltolabs/markdown-theme-gov-red-standard` |
 | `red-briefing` | `@tidaltolabs/markdown-theme-red-briefing` |
+| `slate` | `@tidaltolabs/markdown-theme-slate` |
 | `tender-blind` | `@tidaltolabs/markdown-theme-tender-blind` |
 | `tender-business-blue` | `@tidaltolabs/markdown-theme-tender-business-blue` |
 | `tender-classic` | `@tidaltolabs/markdown-theme-tender-classic` |

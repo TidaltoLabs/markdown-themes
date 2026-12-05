@@ -1,0 +1,401 @@
+/* Slate（石板蓝灰）标准主题：兼容独立文档/PDF（#write）与同页多消息容器（.md-theme-write），并对抗 Tailwind Preflight 复位 */
+:root {
+  --slate-ink: #334155;
+  --slate-heading: #0f172a;
+  --slate-subheading: #1e293b;
+  --slate-strong: #020617;
+  --slate-muted: #64748b;
+  --slate-strike: #94a3b8;
+  --slate-border: #e2e8f0;
+  --slate-accent: #2563eb;
+  --slate-accent-hover: #1d4ed8;
+  --slate-accent-underline: #93c5fd;
+  --slate-accent-bar: rgba(59, 130, 246, 0.85);
+  --slate-quote-start: rgba(239, 246, 255, 0.78);
+  --slate-quote-end: rgba(248, 250, 252, 0.45);
+  --slate-quote-ink: #475569;
+  --slate-table-head-start: #f8fafc;
+  --slate-table-head-end: rgba(239, 246, 255, 0.45);
+  --slate-table-zebra: rgba(248, 250, 252, 0.55);
+  --slate-table-hover: rgba(239, 246, 255, 0.4);
+  --slate-code-ink: #4338ca;
+  --slate-code-bg: rgba(241, 245, 249, 0.92);
+  --slate-pre-bg: #0f172a;
+  --slate-pre-ink: #f1f5f9;
+  --slate-pre-border: rgba(226, 232, 240, 0.8);
+}
+
+/* 根容器基础排版 */
+#write,
+.md-theme-write {
+  color: var(--slate-ink);
+  font-family:
+    "PingFang SC", "FandolHei", "Noto Sans CJK SC", "Source Han Sans SC",
+    "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 1.75;
+  overflow-wrap: break-word;
+}
+
+#write {
+  width: min(100%, 860px);
+  margin: 0 auto;
+}
+
+/* 标题体系（显式重置 margin / font-size / font-weight，避免 Tailwind Preflight 抹平） */
+#write h1,
+#write h2,
+#write h3,
+#write h4,
+#write h5,
+#write h6,
+.md-theme-write h1,
+.md-theme-write h2,
+.md-theme-write h3,
+.md-theme-write h4,
+.md-theme-write h5,
+.md-theme-write h6 {
+  color: var(--slate-heading);
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+
+#write h1,
+.md-theme-write h1 {
+  margin: 1.15em 0 0.55em;
+  padding-bottom: 0.35em;
+  border-bottom: 1px solid rgba(226, 232, 240, 0.85);
+  font-size: 1.35em;
+}
+
+#write h2,
+.md-theme-write h2 {
+  margin: 1em 0 0.45em;
+  padding-bottom: 0.25em;
+  border-bottom: 1px solid rgba(226, 232, 240, 0.7);
+  font-size: 1.15em;
+}
+
+#write h3,
+.md-theme-write h3 {
+  margin: 0.85em 0 0.35em;
+  padding-left: 0.55em;
+  border-left: 3px solid var(--slate-accent-bar);
+  color: var(--slate-subheading);
+  font-size: 1em;
+}
+
+#write h4,
+#write h5,
+#write h6,
+.md-theme-write h4,
+.md-theme-write h5,
+.md-theme-write h6 {
+  margin: 0.75em 0 0.3em;
+  color: var(--slate-ink);
+  font-size: 0.92em;
+}
+
+#write > :first-child,
+.md-theme-write > :first-child {
+  margin-top: 0;
+}
+
+#write > :last-child,
+.md-theme-write > :last-child {
+  margin-bottom: 0;
+}
+
+/* 段落与行内语义 */
+#write p,
+.md-theme-write p {
+  margin: 0 0 0.75em;
+}
+
+#write strong,
+.md-theme-write strong {
+  color: var(--slate-heading);
+  font-weight: 600;
+}
+
+#write h1 strong,
+#write h2 strong,
+#write h3 strong,
+.md-theme-write h1 strong,
+.md-theme-write h2 strong,
+.md-theme-write h3 strong {
+  color: var(--slate-strong);
+}
+
+#write em,
+.md-theme-write em {
+  font-style: italic;
+}
+
+#write del,
+.md-theme-write del {
+  color: var(--slate-strike);
+}
+
+#write a,
+.md-theme-write a {
+  color: var(--slate-accent);
+  text-decoration: underline;
+  text-decoration-color: var(--slate-accent-underline);
+  text-underline-offset: 2px;
+}
+
+#write a:hover,
+.md-theme-write a:hover {
+  color: var(--slate-accent-hover);
+}
+
+/* 引用块：蓝条 + 圆角渐变压底 */
+#write blockquote,
+.md-theme-write blockquote {
+  margin: 0.85em 0;
+  padding: 0.65em 1em;
+  border-left: 4px solid var(--slate-accent-bar);
+  border-radius: 0 12px 12px 0;
+  color: var(--slate-quote-ink);
+  background: linear-gradient(90deg, var(--slate-quote-start), var(--slate-quote-end));
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  font-size: 0.93em;
+  line-height: 1.65;
+}
+
+#write blockquote > p:last-child,
+.md-theme-write blockquote > p:last-child {
+  margin-bottom: 0;
+}
+
+#write blockquote strong,
+.md-theme-write blockquote strong {
+  color: var(--slate-subheading);
+}
+
+#write blockquote code,
+.md-theme-write blockquote code {
+  background: rgba(255, 255, 255, 0.85);
+}
+
+/* 有序 / 无序列表与任务列表 */
+#write ul,
+#write ol,
+.md-theme-write ul,
+.md-theme-write ol {
+  margin: 0.6em 0 0.85em;
+  padding-left: 1.45em;
+}
+
+#write ul,
+.md-theme-write ul {
+  list-style-type: disc;
+}
+
+#write ol,
+.md-theme-write ol {
+  list-style-type: decimal;
+}
+
+#write li,
+.md-theme-write li {
+  margin: 0.3em 0;
+  padding-left: 0.15em;
+}
+
+#write li::marker,
+.md-theme-write li::marker {
+  color: var(--slate-accent-bar);
+}
+
+#write li > p,
+.md-theme-write li > p {
+  margin: 0.25em 0;
+}
+
+#write .contains-task-list,
+.md-theme-write .contains-task-list {
+  padding-left: 0.25em;
+  list-style: none;
+}
+
+#write .md-task-list-item,
+.md-theme-write .md-task-list-item {
+  list-style: none;
+}
+
+#write .task-list-item-checkbox,
+.md-theme-write .task-list-item-checkbox {
+  margin: 0 0.55em 0.18em 0;
+  vertical-align: middle;
+}
+
+/* 表格：石板卡片边框 + 淡蓝表头渐变 + tabular-nums 对齐 */
+#write table,
+.md-theme-write table {
+  width: 100%;
+  margin: 0.9em 0;
+  border: 1px solid rgba(226, 232, 240, 0.95);
+  border-collapse: collapse;
+  background: rgba(255, 255, 255, 0.96);
+  font-size: 0.86em;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+
+#write thead,
+.md-theme-write thead {
+  color: var(--slate-ink);
+  background: linear-gradient(90deg, var(--slate-table-head-start), var(--slate-table-head-end));
+}
+
+#write th,
+#write td,
+.md-theme-write th,
+.md-theme-write td {
+  padding: 0.55em 0.85em;
+  border-bottom: 1px solid rgba(241, 245, 249, 0.95);
+  text-align: left;
+  vertical-align: top;
+}
+
+#write th,
+.md-theme-write th {
+  border-bottom: 1px solid rgba(226, 232, 240, 0.9);
+  font-weight: 600;
+}
+
+#write tbody tr:nth-child(even),
+.md-theme-write tbody tr:nth-child(even) {
+  background: var(--slate-table-zebra);
+}
+
+#write tbody tr:hover,
+.md-theme-write tbody tr:hover {
+  background: var(--slate-table-hover);
+}
+
+/* 行内代码与深色代码块 */
+#write code,
+.md-theme-write code {
+  padding: 0.12em 0.4em;
+  border-radius: 6px;
+  color: var(--slate-code-ink);
+  background: var(--slate-code-bg);
+  font-family:
+    "JetBrains Mono", "Cascadia Code", "SFMono-Regular", Consolas,
+    ui-monospace, monospace;
+  font-size: 0.86em;
+}
+
+#write pre,
+#write .md-fences,
+.md-theme-write pre,
+.md-theme-write .md-fences {
+  margin: 0.9em 0;
+  padding: 0.9em 1em;
+  overflow-x: auto;
+  border: 1px solid var(--slate-pre-border);
+  border-radius: 12px;
+  color: var(--slate-pre-ink);
+  background: var(--slate-pre-bg);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+  font-size: 0.86em;
+  line-height: 1.6;
+}
+
+#write pre code,
+#write .md-fences code,
+.md-theme-write pre code,
+.md-theme-write .md-fences code {
+  padding: 0;
+  border-radius: 0;
+  color: inherit;
+  background: transparent;
+  font-size: 1em;
+}
+
+/* 深色代码块语法高亮 Token */
+#write .hljs-keyword,
+#write .hljs-selector-tag,
+#write .hljs-literal,
+.md-theme-write .hljs-keyword,
+.md-theme-write .hljs-selector-tag,
+.md-theme-write .hljs-literal {
+  color: #93c5fd;
+}
+
+#write .hljs-string,
+#write .hljs-attr,
+.md-theme-write .hljs-string,
+.md-theme-write .hljs-attr {
+  color: #86efac;
+}
+
+#write .hljs-title,
+#write .hljs-function,
+.md-theme-write .hljs-title,
+.md-theme-write .hljs-function {
+  color: #fde68a;
+}
+
+#write .hljs-number,
+#write .hljs-built_in,
+.md-theme-write .hljs-number,
+.md-theme-write .hljs-built_in {
+  color: #fca5a5;
+}
+
+#write .hljs-comment,
+.md-theme-write .hljs-comment {
+  color: #94a3b8;
+  font-style: italic;
+}
+
+/* 分隔线、图片、公式、图表与脚注 */
+#write hr,
+.md-theme-write hr {
+  height: 0;
+  margin: 1.15em 0;
+  border: 0;
+  border-top: 1px solid rgba(226, 232, 240, 0.85);
+}
+
+#write img,
+#write svg,
+.md-theme-write img,
+.md-theme-write svg {
+  max-width: 100%;
+  height: auto;
+}
+
+#write .katex-display,
+.md-theme-write .katex-display {
+  margin: 1.2em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  text-align: center;
+}
+
+#write .katex svg,
+.md-theme-write .katex svg {
+  max-width: none;
+}
+
+#write .mermaid,
+#write .md-echarts,
+.md-theme-write .mermaid,
+.md-theme-write .md-echarts {
+  margin: 1.15em auto;
+}
+
+#write .footnotes,
+.md-theme-write .footnotes {
+  margin-top: 2em;
+  padding-top: 0.9em;
+  border-top: 1px solid var(--slate-border);
+  color: var(--slate-muted);
+  font-size: 0.88em;
+}

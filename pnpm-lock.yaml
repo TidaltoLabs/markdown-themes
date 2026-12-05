@@ -47,6 +47,8 @@ importers:
 
   packages/markdown-theme-red-briefing: {}
 
+  packages/markdown-theme-slate: {}
+
   packages/markdown-theme-tender-blind: {}
 
   packages/markdown-theme-tender-business-blue: {}
