@@ -2,14 +2,17 @@
 title: Markdown Themes 变更记录
 type: changelog
 status: active
-updated: 2026-12-05
+updated: 2026-12-11
 ---
 
 # Markdown Themes 变更记录
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-11
+
 - 新增通用现代石板蓝灰主题 `@tidaltolabs/markdown-theme-slate`（`slate`），支持 `#write` 与 `.md-theme-write` 双根选择器、Tailwind Preflight 兼容排版及打印跨页约束。
+- 17 个主题与引擎包统一接入 GitHub Actions npm OIDC Trusted Publishing 拓扑发布流水线。
 
 ## [0.2.0] - 2026-12-05
 
