@@ -9,6 +9,10 @@ updated: 2026-12-11
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-15
+
+- 随 `markdown-kit` 全生态锁步统一升级全套 17 个主题与引擎包版本号至 `0.6.0`（无接口破坏性变更）。
+
 ## [0.2.1] - 2026-12-11
 
 - 新增通用现代石板蓝灰主题 `@tidaltolabs/markdown-theme-slate`（`slate`），支持 `#write` 与 `.md-theme-write` 双根选择器、Tailwind Preflight 兼容排版及打印跨页约束。
