@@ -1,13 +1,9 @@
 @media print {
-  html,
-  body {
-    margin: 0;
-    background: #fff;
-  }
-
   #write {
     width: auto;
     max-width: none;
+    margin: 0;
+    background: #fff;
   }
 
   #write h1,

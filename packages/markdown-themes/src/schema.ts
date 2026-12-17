@@ -62,6 +62,17 @@ export const themeManifestSchema = z
 
 export type ThemeManifest = z.infer<typeof themeManifestSchema>;
 
+/** 纯 ESM 导出的内置主题模块契约（消除构建器 ?raw 与测试 Mock 耦合） */
+export interface BuiltinThemeModule {
+  id: BuiltinThemeId;
+  manifest: ThemeManifest;
+  baseCss: string;
+  themeCss: string;
+  printCss: string;
+  /** 经清洗组合后的浏览器可用 CSS（包含 baseCss + themeCss + printCss） */
+  css: string;
+}
+
 /**
  * 校验并解析主题清单 JSON，校验失败时抛出明确错误。
  */

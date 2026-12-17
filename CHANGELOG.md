@@ -9,6 +9,12 @@ updated: 2026-12-11
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-17
+
+- 修复 `themes/slate` 泄漏 `.md-theme-write` 与 `slate`/`typora-like` 打印样式保留 `html, body` 的问题，将 `scopeCssToDataTheme()` 升级为 CSS 状态机作用域重写器，全面覆盖全 15 套主题（含 `typora-github`/`typora-pixyll`/`typora-whitey` 裸标签、`*` 与 `body.typora-export`）；
+- `browser.ts` 将 Tailwind Preflight 拆分为单例 `<style data-markdown-theme-preflight="true">` 并在内容未变化时跳过重复写入，新增 `mountTheme(theme, options)`（支持 `assetBaseUrl` 或自动剥离不可解析 `theme-shared:`/`./` `@font-face` 的 `resolveBrowserFontUrls()`）；
+- 新增 `./themes` 与 15 套 `./themes/<id>` 纯 ESM 主题模块（零构建器 `?raw` 依赖），并在 `formal-feasibility/theme.css` 内收连续阅读排版视觉增强。
+
 ## [0.7.0] - 2026-12-17
 
 - 将原 15 个独立主题包与引擎包整合收口为统一单包 `@tidaltolabs/markdown-themes`（搭配 `@tidaltolabs/markdown-theme-assets` 公共字体包），支持子路径 `./browser`、`./node`、`./markdown-it`、`./assets` 及 Zod Schema 校验与 Tailwind Preflight 安全 CSS。

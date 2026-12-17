@@ -52,9 +52,222 @@ export function normalizeThemePath(path: string): string {
   return parts.filter((part) => part !== "" && part !== ".").join("/");
 }
 
+const CONDITIONAL_AT_RULES = new Set([
+  "@media",
+  "@supports",
+  "@layer",
+  "@container",
+  "@document",
+]);
+
+function findClosingDelimiter(css: string, startIndex: number, openChar: string, closeChar: string): number {
+  let i = startIndex;
+  let depth = 0;
+  let quote: string | null = null;
+  while (i < css.length) {
+    const ch = css[i]!;
+    if (quote) {
+      if (ch === "\\") {
+        i += 2;
+        continue;
+      }
+      if (ch === quote) quote = null;
+      i += 1;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      i += 1;
+      continue;
+    }
+    if (ch === "/" && css[i + 1] === "*") {
+      const end = css.indexOf("*/", i + 2);
+      i = end === -1 ? css.length : end + 2;
+      continue;
+    }
+    if (ch === openChar) {
+      depth += 1;
+    } else if (ch === closeChar) {
+      depth -= 1;
+      if (depth === 0) return i;
+    }
+    i += 1;
+  }
+  return css.length - 1;
+}
+
+function escapeRegExpLiteral(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function scopeSingleSelector(selector: string, scopeSelector: string): string {
+  let rewritten = selector
+    .replace(/:root(?![\w-])/gu, scopeSelector)
+    .replace(/#write(?![\w-])/gu, scopeSelector)
+    .replace(/\.md-theme-write(?![\w-])/gu, scopeSelector)
+    .replace(/(^|[\s>+~(,])(?:html|body)(?=$|[\s.#\[:>,+~)])/gmu, `$1${scopeSelector}`);
+
+  const escapedScope = escapeRegExpLiteral(scopeSelector);
+  const collapsePattern = new RegExp(`${escapedScope}(?:\\s+|\\s*>\\s*)${escapedScope}`, "gu");
+  rewritten = rewritten.replace(collapsePattern, scopeSelector);
+
+  if (!rewritten.startsWith(scopeSelector)) {
+    rewritten = `${scopeSelector} ${rewritten}`;
+  }
+  return rewritten;
+}
+
+function splitAndScopeSelectorList(selectorList: string, scopeSelector: string): string {
+  const parts: string[] = [];
+  let start = 0;
+  let i = 0;
+  let parenDepth = 0;
+  let bracketDepth = 0;
+  let quote: string | null = null;
+
+  const pushSegment = (rawSeg: string): void => {
+    const match = /^((?:\s|\/\*[\s\S]*?\*\/)*)([\s\S]*?)((?:\s|\/\*[\s\S]*?\*\/)*)$/u.exec(rawSeg);
+    if (!match) {
+      parts.push(rawSeg);
+      return;
+    }
+    const lead = match[1] ?? "";
+    const core = match[2] ?? "";
+    const trail = match[3] ?? "";
+    if (!core) {
+      parts.push(rawSeg);
+      return;
+    }
+    parts.push(`${lead}${scopeSingleSelector(core, scopeSelector)}${trail}`);
+  };
+
+  while (i < selectorList.length) {
+    const ch = selectorList[i]!;
+    if (quote) {
+      if (ch === "\\") {
+        i += 2;
+        continue;
+      }
+      if (ch === quote) quote = null;
+      i += 1;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      i += 1;
+      continue;
+    }
+    if (ch === "/" && selectorList[i + 1] === "*") {
+      const end = selectorList.indexOf("*/", i + 2);
+      i = end === -1 ? selectorList.length : end + 2;
+      continue;
+    }
+    if (ch === "(") parenDepth += 1;
+    else if (ch === ")" && parenDepth > 0) parenDepth -= 1;
+    else if (ch === "[") bracketDepth += 1;
+    else if (ch === "]" && bracketDepth > 0) bracketDepth -= 1;
+    else if (ch === "," && parenDepth === 0 && bracketDepth === 0) {
+      pushSegment(selectorList.slice(start, i));
+      parts.push(",");
+      start = i + 1;
+    }
+    i += 1;
+  }
+  pushSegment(selectorList.slice(start));
+  return parts.join("");
+}
+
+function rewriteScopedCssBlock(css: string, scopeSelector: string): string {
+  let out = "";
+  let i = 0;
+
+  while (i < css.length) {
+    if (/\s/u.test(css[i]!)) {
+      out += css[i];
+      i += 1;
+      continue;
+    }
+    if (css[i] === "/" && css[i + 1] === "*") {
+      const end = css.indexOf("*/", i + 2);
+      if (end === -1) {
+        out += css.slice(i);
+        break;
+      }
+      out += css.slice(i, end + 2);
+      i = end + 2;
+      continue;
+    }
+
+    // 扫描至规则声明起始符 '{' 或分号 ';'
+    const headerStart = i;
+    let quote: string | null = null;
+    let parenDepth = 0;
+    let terminator = "";
+    while (i < css.length) {
+      const ch = css[i]!;
+      if (quote) {
+        if (ch === "\\") {
+          i += 2;
+          continue;
+        }
+        if (ch === quote) quote = null;
+        i += 1;
+        continue;
+      }
+      if (ch === '"' || ch === "'") {
+        quote = ch;
+        i += 1;
+        continue;
+      }
+      if (ch === "/" && css[i + 1] === "*") {
+        const end = css.indexOf("*/", i + 2);
+        i = end === -1 ? css.length : end + 2;
+        continue;
+      }
+      if (ch === "(") parenDepth += 1;
+      else if (ch === ")" && parenDepth > 0) parenDepth -= 1;
+      else if (parenDepth === 0 && (ch === "{" || ch === ";")) {
+        terminator = ch;
+        break;
+      }
+      i += 1;
+    }
+
+    const header = css.slice(headerStart, i);
+    if (!terminator) {
+      out += header;
+      break;
+    }
+    if (terminator === ";") {
+      out += `${header};`;
+      i += 1;
+      continue;
+    }
+
+    const blockEnd = findClosingDelimiter(css, i, "{", "}");
+    const inner = css.slice(i + 1, blockEnd);
+    const trimmedHeader = header.trimStart();
+
+    if (trimmedHeader.startsWith("@")) {
+      const atName = /^(@[a-z-]+)/iu.exec(trimmedHeader)?.[1]?.toLowerCase() ?? "";
+      if (CONDITIONAL_AT_RULES.has(atName)) {
+        out += `${header}{${rewriteScopedCssBlock(inner, scopeSelector)}}`;
+      } else {
+        // @font-face / @keyframes / @page / @property 等非选择器块原样保留
+        out += `${header}{${inner}}`;
+      }
+    } else {
+      out += `${splitAndScopeSelectorList(header, scopeSelector)}{${inner}}`;
+    }
+    i = blockEnd + 1;
+  }
+
+  return out;
+}
+
 /**
- * 将主题 CSS 的根选择器（`:root`、`#write`、`html`、`body`）重写为 `[data-theme="<id>"]` 作用域选择器，
- * 以支持同页多实例预览及嵌入 Tailwind v4 宿主容器而互不污染全局样式。
+ * 将主题 CSS 的根选择器与未作用域裸选择器统一重写为 `[data-theme="<id>"]` 作用域，
+ * 以支持同页多实例预览、兼容旧版 Typora 主题并防止全局样式污染 Tailwind v4 宿主容器。
  */
 export function scopeCssToDataTheme(
   css: string,
@@ -63,15 +276,74 @@ export function scopeCssToDataTheme(
 ): string {
   const safeId = themeId.replaceAll('"', '\\"');
   const scopeSelector = `[data-theme="${safeId}"]`;
-  const scoped = css
-    .replace(/:root(?![\w-])/gu, scopeSelector)
-    .replace(/#write(?![\w-])/gu, scopeSelector)
-    .replace(/(^|[},;\n]\s*)(?:html|body)(?=\s*[{,])/gmu, `$1${scopeSelector}`);
+  const scoped = rewriteScopedCssBlock(css, scopeSelector);
 
   if (options?.includePreflightSafe) {
     return `${TAILWIND_PREFLIGHT_SAFE_CSS}\n${scoped}`;
   }
   return scoped;
+}
+
+/**
+ * 处理纯 ESM 主题在浏览器挂载时的字体 URL：
+ * - 若传入 `assetBaseUrl`，将 `theme-shared:<p>` 映射至 `<base>/_shared/<p>`，相对 `./<p>` 映射至 `<base>/<themeId>/<p>`；
+ * - 若未传入 `assetBaseUrl`，安全剥离含 `theme-shared:` 或相对 `./` URL 的 `@font-face` 块，避免控制台 404/未知协议错误并平滑回退系统字体。
+ */
+export function resolveBrowserFontUrls(css: string, themeId: string, assetBaseUrl?: string): string {
+  const cleanBase = assetBaseUrl?.trim().replace(/\/+$/u, "");
+  if (cleanBase) {
+    const safeThemeId = themeId.replace(/^\/+|\/+$/gu, "");
+    return css.replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)/giu, (match, _quote: string, rawVal: string) => {
+      const value = rawVal.trim();
+      if (value.startsWith(sharedScheme)) {
+        const rel = normalizeThemePath(value.slice(sharedScheme.length));
+        return rel ? `url("${cleanBase}/_shared/${rel}")` : match;
+      }
+      if (value.startsWith("./")) {
+        const rel = normalizeThemePath(value);
+        return rel ? `url("${cleanBase}/${safeThemeId}/${rel}")` : match;
+      }
+      return match;
+    });
+  }
+
+  let out = "";
+  let i = 0;
+  while (i < css.length) {
+    if (css[i] === "/" && css[i + 1] === "*") {
+      const end = css.indexOf("*/", i + 2);
+      if (end === -1) {
+        out += css.slice(i);
+        break;
+      }
+      out += css.slice(i, end + 2);
+      i = end + 2;
+      continue;
+    }
+    if (css[i] === "@" && css.slice(i, i + 10).toLowerCase().startsWith("@font-face")) {
+      const braceStart = css.indexOf("{", i);
+      if (braceStart !== -1) {
+        const between = css.slice(i, braceStart);
+        if (/^@font-face\b\s*$/iu.test(between)) {
+          const braceEnd = findClosingDelimiter(css, braceStart, "{", "}");
+          const blockBody = css.slice(braceStart + 1, braceEnd);
+          const hasUnresolvableUrl = /url\(\s*['"]?\s*(?:theme-shared:|\.\/)/iu.test(blockBody);
+          if (hasUnresolvableUrl) {
+            i = braceEnd + 1;
+            if (css[i] === "\r") i += 1;
+            if (css[i] === "\n") i += 1;
+            continue;
+          }
+          out += css.slice(i, braceEnd + 1);
+          i = braceEnd + 1;
+          continue;
+        }
+      }
+    }
+    out += css[i];
+    i += 1;
+  }
+  return out;
 }
 
 function rewriteUrls(css: string, directory: string, definition: ThemeDefinition): string {

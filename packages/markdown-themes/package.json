@@ -1,6 +1,6 @@
 {
   "name": "@tidaltolabs/markdown-themes",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "Markdown 主题引擎、ThemeManifest Zod 契约、作用域样式注入与 15 套官方内置排版主题（与可选静态资产包协同）",
   "license": "Apache-2.0",
   "author": "TidaltoLabs",
@@ -32,6 +32,70 @@
       "types": "./dist/markdown-it.d.ts",
       "import": "./dist/markdown-it.js"
     },
+    "./themes": {
+      "types": "./dist/generated/themes/index.d.ts",
+      "import": "./dist/generated/themes/index.js"
+    },
+    "./themes/enterprise-red-simple": {
+      "types": "./dist/generated/themes/enterprise-red-simple.d.ts",
+      "import": "./dist/generated/themes/enterprise-red-simple.js"
+    },
+    "./themes/formal-feasibility": {
+      "types": "./dist/generated/themes/formal-feasibility.d.ts",
+      "import": "./dist/generated/themes/formal-feasibility.js"
+    },
+    "./themes/formal-regulation": {
+      "types": "./dist/generated/themes/formal-regulation.d.ts",
+      "import": "./dist/generated/themes/formal-regulation.js"
+    },
+    "./themes/formal-report": {
+      "types": "./dist/generated/themes/formal-report.d.ts",
+      "import": "./dist/generated/themes/formal-report.js"
+    },
+    "./themes/gov-red-letter": {
+      "types": "./dist/generated/themes/gov-red-letter.d.ts",
+      "import": "./dist/generated/themes/gov-red-letter.js"
+    },
+    "./themes/gov-red-standard": {
+      "types": "./dist/generated/themes/gov-red-standard.d.ts",
+      "import": "./dist/generated/themes/gov-red-standard.js"
+    },
+    "./themes/red-briefing": {
+      "types": "./dist/generated/themes/red-briefing.d.ts",
+      "import": "./dist/generated/themes/red-briefing.js"
+    },
+    "./themes/slate": {
+      "types": "./dist/generated/themes/slate.d.ts",
+      "import": "./dist/generated/themes/slate.js"
+    },
+    "./themes/tender-blind": {
+      "types": "./dist/generated/themes/tender-blind.d.ts",
+      "import": "./dist/generated/themes/tender-blind.js"
+    },
+    "./themes/tender-business-blue": {
+      "types": "./dist/generated/themes/tender-business-blue.d.ts",
+      "import": "./dist/generated/themes/tender-business-blue.js"
+    },
+    "./themes/tender-classic": {
+      "types": "./dist/generated/themes/tender-classic.d.ts",
+      "import": "./dist/generated/themes/tender-classic.js"
+    },
+    "./themes/typora-github": {
+      "types": "./dist/generated/themes/typora-github.d.ts",
+      "import": "./dist/generated/themes/typora-github.js"
+    },
+    "./themes/typora-like": {
+      "types": "./dist/generated/themes/typora-like.d.ts",
+      "import": "./dist/generated/themes/typora-like.js"
+    },
+    "./themes/typora-pixyll": {
+      "types": "./dist/generated/themes/typora-pixyll.d.ts",
+      "import": "./dist/generated/themes/typora-pixyll.js"
+    },
+    "./themes/typora-whitey": {
+      "types": "./dist/generated/themes/typora-whitey.d.ts",
+      "import": "./dist/generated/themes/typora-whitey.js"
+    },
     "./themes/*": "./themes/*"
   },
   "files": [
@@ -40,7 +104,7 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "node scripts/generate-esm-themes.mjs && tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {

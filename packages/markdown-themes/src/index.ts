@@ -4,10 +4,12 @@ import {
   themeDocxFontFaceSchema,
   themeManifestSchema,
   type BuiltinThemeId,
+  type BuiltinThemeModule,
   type ThemeManifest
 } from "./schema.js";
 import {
   normalizeThemePath,
+  resolveBrowserFontUrls,
   resolveThemeLayers,
   scopeCssToDataTheme,
   TAILWIND_PREFLIGHT_SAFE_CSS,
@@ -18,13 +20,14 @@ export {
   BUILTIN_THEME_IDS,
   normalizeThemePath,
   parseThemeManifest,
+  resolveBrowserFontUrls,
   resolveThemeLayers,
   scopeCssToDataTheme,
   TAILWIND_PREFLIGHT_SAFE_CSS,
   themeDocxFontFaceSchema,
   themeManifestSchema
 };
-export type { BuiltinThemeId, ThemeDefinition, ThemeManifest };
+export type { BuiltinThemeId, BuiltinThemeModule, ThemeDefinition, ThemeManifest };
 
 export interface ThemeEngine<Manifest extends ThemeManifest = ThemeManifest> {
   register(definition: ThemeDefinition<Manifest>): void;
