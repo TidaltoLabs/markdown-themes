@@ -80,7 +80,7 @@ jobs:
 
           const tarballs = readdirSync("release").filter((f) => f.endsWith(".tgz")).sort();
           for (const file of tarballs) {
-            const target = join("release", file);
+            const target = join(process.cwd(), "release", file);
             const res = spawnSync("npm", ["publish", target, "--access", "public", "--provenance"], { stdio: "inherit" });
             if (res.status !== 0) {
               process.exit(res.status ?? 1);
