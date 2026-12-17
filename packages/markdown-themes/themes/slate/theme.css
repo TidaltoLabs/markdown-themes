@@ -25,7 +25,7 @@
   --slate-pre-border: rgba(226, 232, 240, 0.8);
 }
 
-/* 根容器基础排版 */
+/* 根容器基础排版（嵌入式默认 100% 铺满父容器；独立文档阅读模式使用 .md-standalone 居中定宽） */
 #write {
   color: var(--slate-ink);
   font-family:
@@ -34,6 +34,10 @@
   font-size: 14px;
   line-height: 1.75;
   overflow-wrap: break-word;
+}
+
+/* 独立文档阅读模式显式居中定宽（经 scopeCssToDataTheme 作用域化后为 [data-theme="slate"].md-standalone） */
+#write.md-standalone {
   width: min(100%, 860px);
   margin: 0 auto;
 }

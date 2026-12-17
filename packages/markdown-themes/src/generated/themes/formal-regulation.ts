@@ -8,7 +8,7 @@ export const formalRegulationTheme: BuiltinThemeModule = {
   "manifestVersion": 1,
   "id": "formal-regulation",
   "name": "政企正式·规章制度",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "description": "适用于管理办法、制度规范和政策文本的严谨黑白排版主题。",
   "author": "morphdoc contributors",
   "license": "项目自有",

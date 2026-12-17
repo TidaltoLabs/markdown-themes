@@ -285,6 +285,36 @@ describe("浏览器作用域注入 mountThemeStyle 与纯 ESM 主题导出", () 
     expect(slateTheme.printCss).not.toMatch(/\b(html|body)\b/iu);
     expect(typoraLikeTheme.printCss).not.toMatch(/\b(html|body)\b/iu);
 
+    // 嵌入式兼容性回归验证：slate 与 typora-like 作用域化后的所有根选择器不得强加 860px 固定居中宽度，仅 .md-standalone 生效
+    for (const [themeId, themeCss, printCss] of [
+      ["slate", slateTheme.themeCss, slateTheme.printCss],
+      ["typora-like", typoraLikeTheme.themeCss, typoraLikeTheme.printCss],
+    ] as const) {
+      const scopedTheme = scopeCssToDataTheme(themeCss, themeId);
+      const rootBlocks = [
+        ...scopedTheme.matchAll(
+          new RegExp(`\\[data-theme="${themeId}"\\]\\s*\\{([^}]*)\\}`, "gu")
+        ),
+      ].map((m) => m[1]!);
+      expect(rootBlocks.length).toBeGreaterThanOrEqual(2);
+      for (const blockBody of rootBlocks) {
+        expect(blockBody).not.toMatch(/860px/u);
+        expect(blockBody).not.toMatch(/margin:\s*0\s+auto/u);
+        expect(blockBody).not.toMatch(/(?:^|;)\s*(?:max-)?width\s*:/iu);
+      }
+
+      const standaloneMatch = scopedTheme.match(
+        new RegExp(`\\[data-theme="${themeId}"\\]\\.md-standalone\\s*\\{([^}]*)\\}`, "u")
+      );
+      expect(standaloneMatch).not.toBeNull();
+      expect(standaloneMatch![1]).toContain("width: min(100%, 860px)");
+      expect(standaloneMatch![1]).toContain("margin: 0 auto");
+
+      const scopedPrint = scopeCssToDataTheme(printCss, themeId);
+      expect(scopedPrint).toContain(`[data-theme="${themeId}"].md-standalone`);
+      expect(scopedPrint).toContain("width: auto;");
+    }
+
     for (const id of BUILTIN_THEME_IDS) {
       const mod = getBuiltinTheme(id);
       const scoped = scopeCssToDataTheme(mod.css, id);

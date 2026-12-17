@@ -6,15 +6,20 @@
   --md-accent: #2563a6;
 }
 
+/* 根容器基础排版（嵌入式默认 100% 铺满父容器；独立文档阅读模式使用 .md-standalone 居中定宽） */
 #write {
-  width: min(100%, 860px);
-  margin: 0 auto;
   color: var(--md-text);
   font-family:
     "FandolHei", "Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif;
   font-size: 16px;
   line-height: 1.75;
   overflow-wrap: break-word;
+}
+
+/* 独立文档阅读模式显式居中定宽（经 scopeCssToDataTheme 作用域化后为 [data-theme="typora-like"].md-standalone） */
+#write.md-standalone {
+  width: min(100%, 860px);
+  margin: 0 auto;
 }
 
 #write h1,

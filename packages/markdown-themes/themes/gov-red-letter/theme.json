@@ -2,7 +2,7 @@
   "manifestVersion": 1,
   "id": "gov-red-letter",
   "name": "政企红头·标准信函",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "description": "参照公文信函格式设计，提供版头下方与末页底部的标准化红色双线。",
   "author": "morphdoc contributors",
   "license": "项目自有",

@@ -9,6 +9,10 @@ updated: 2026-12-11
 
 ## [Unreleased]
 
+## [0.7.2] - 2026-12-17
+
+- 移除 `slate/theme.css` 与 `typora-like/theme.css` 根 `#write` 的 `width: min(100%, 860px); margin: 0 auto;`，避免嵌入式聊天与工作台容器被强制定宽压窄；独立文档居中定宽迁至 `#write.md-standalone`，并同步补齐 `slate/print.css` 与 `typora-like/print.css` 的 `@media print` 复位选择器与生成 ESM 主题模块。
+
 ## [0.7.1] - 2026-12-17
 
 - 修复 `themes/slate` 泄漏 `.md-theme-write` 与 `slate`/`typora-like` 打印样式保留 `html, body` 的问题，将 `scopeCssToDataTheme()` 升级为 CSS 状态机作用域重写器，全面覆盖全 15 套主题（含 `typora-github`/`typora-pixyll`/`typora-whitey` 裸标签、`*` 与 `body.typora-export`）；

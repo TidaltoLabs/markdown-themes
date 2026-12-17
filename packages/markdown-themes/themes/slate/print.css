@@ -1,6 +1,7 @@
 /* Slate 主题打印与分页介质样式 */
 @media print {
-  #write {
+  #write,
+  #write.md-standalone {
     width: auto;
     max-width: none;
     margin: 0;
