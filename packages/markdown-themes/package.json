@@ -1,0 +1,57 @@
+{
+  "name": "@tidaltolabs/markdown-themes",
+  "version": "0.7.0",
+  "description": "Markdown 主题引擎、ThemeManifest Zod 契约、作用域样式注入与 15 套官方内置排版主题（与可选静态资产包协同）",
+  "license": "Apache-2.0",
+  "author": "TidaltoLabs",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TidaltoLabs/markdown-themes.git"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./browser": {
+      "types": "./dist/browser.d.ts",
+      "import": "./dist/browser.js"
+    },
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "import": "./dist/node.js"
+    },
+    "./markdown-it": {
+      "types": "./dist/markdown-it.d.ts",
+      "import": "./dist/markdown-it.js"
+    },
+    "./themes/*": "./themes/*"
+  },
+  "files": [
+    "dist",
+    "themes",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "zod": "^4.3.6"
+  },
+  "peerDependencies": {
+    "markdown-it": "^14.3.0"
+  },
+  "peerDependenciesMeta": {
+    "markdown-it": {
+      "optional": true
+    }
+  }
+}

@@ -29,41 +29,14 @@ importers:
 
   packages/markdown-theme-assets: {}
 
-  packages/markdown-theme-enterprise-red-simple: {}
-
-  packages/markdown-theme-formal-feasibility: {}
-
-  packages/markdown-theme-formal-regulation: {}
-
-  packages/markdown-theme-formal-report: {}
-
-  packages/markdown-theme-github: {}
-
-  packages/markdown-theme-gov-red-letter: {}
-
-  packages/markdown-theme-gov-red-standard: {}
-
-  packages/markdown-theme-pixyll: {}
-
-  packages/markdown-theme-red-briefing: {}
-
-  packages/markdown-theme-slate: {}
-
-  packages/markdown-theme-tender-blind: {}
-
-  packages/markdown-theme-tender-business-blue: {}
-
-  packages/markdown-theme-tender-classic: {}
-
-  packages/markdown-theme-typora-like: {}
-
-  packages/markdown-theme-whitey: {}
-
-  packages/markdown-themes-engine:
+  packages/markdown-themes:
     dependencies:
       markdown-it:
         specifier: ^14.3.0
         version: 14.3.3
+      zod:
+        specifier: ^4.3.6
+        version: 4.6.7
 
 packages:
 
@@ -607,6 +580,9 @@ packages:
     engines: {node: '>=8'}
     hasBin: true
 
+  zod@4.6.7:
+    resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
+
 snapshots:
 
   '@babel/helper-string-parser@7.29.17': {}
@@ -1014,3 +990,5 @@ snapshots:
     dependencies:
       siginfo: 2.0.0
       stackback: 0.0.2
+
+  zod@4.6.7: {}

@@ -9,6 +9,11 @@ updated: 2026-12-11
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-17
+
+- 将原 15 个独立主题包与引擎包整合收口为统一单包 `@tidaltolabs/markdown-themes`（搭配 `@tidaltolabs/markdown-theme-assets` 公共字体包），支持子路径 `./browser`、`./node`、`./markdown-it`、`./assets` 及 Zod Schema 校验与 Tailwind Preflight 安全 CSS。
+- 随 `markdown-kit` 全生态锁步统一升版至 `0.7.0`。
+
 ## [0.6.0] - 2026-12-15
 
 - 随 `markdown-kit` 全生态锁步统一升级全套 17 个主题与引擎包版本号至 `0.6.0`（无接口破坏性变更）。
