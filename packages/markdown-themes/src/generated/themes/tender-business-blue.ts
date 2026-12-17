@@ -8,7 +8,7 @@ export const tenderBusinessBlueTheme: BuiltinThemeModule = {
   "manifestVersion": 1,
   "id": "tender-business-blue",
   "name": "标书正式·商务蓝",
-  "version": "0.7.2",
+  "version": "0.7.3",
   "description": "适合商务标、解决方案和企业投标文件的专业蓝色主题。",
   "author": "morphdoc contributors",
   "license": "项目自有",

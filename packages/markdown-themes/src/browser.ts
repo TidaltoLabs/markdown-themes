@@ -38,6 +38,26 @@ export interface MountThemeStyleOptions {
   assetBaseUrl?: string;
   /** 可选文档对象，默认使用全局 document */
   document?: ThemeStyleDocumentLike;
+  /** 额外追加的静态 CSS（挂载于主题样式之后，默认直接拼接不重复改写作用域） */
+  extraCss?: string;
+  /** 当 `scopeExtraCss: true` 且 `scopeToDataTheme !== false` 时同步对 `extraCss` 执行作用域重写，默认 false */
+  scopeExtraCss?: boolean;
+}
+
+export interface MountStaticStyleOptions {
+  /** 可选文档对象，默认使用全局 document */
+  document?: ThemeStyleDocumentLike;
+  /** 用于定位/去重 `<style>` 的属性名，默认 `data-markdown-static-style` */
+  attrName?: string;
+  /** 首次插入时是否前置到 `<head>` 首位（位于主题覆盖层之前），默认 false */
+  prepend?: boolean;
+}
+
+export interface MountedStaticStyleHandle {
+  styleId: string;
+  css: string;
+  element: ThemeStyleElementLike;
+  unmount(): void;
 }
 
 export interface MountThemeOptions extends Omit<MountThemeStyleOptions, "css"> {
@@ -70,35 +90,93 @@ function ensurePreflightStyle(doc: ThemeStyleDocumentLike, head: ThemeStyleHeadL
   return preflightEl;
 }
 
+function resolveBrowserDocument(
+  documentOpt: ThemeStyleDocumentLike | undefined,
+  caller: string
+): { doc: ThemeStyleDocumentLike; head: ThemeStyleHeadLike } {
+  const doc =
+    documentOpt ??
+    (globalThis as unknown as { document?: ThemeStyleDocumentLike }).document;
+  if (!doc || !doc.head) {
+    throw new Error(`${caller} 需要可用的 DOM document 与 document.head`);
+  }
+  return { doc, head: doc.head };
+}
+
+/**
+ * 幂等在浏览器 DOM `<head>` 挂载指定静态公共样式表（如 `BLOCK_STYLER_CSS`）：
+ * - 按 `[attrName="styleId"]` 精确定位节点避免重复注入；
+ * - 内容未变化时跳过 `textContent` 重写以防无谓重排，支持可选前置插入与 `unmount()` 清理。
+ */
+export function mountStaticStyle(
+  styleId: string,
+  css: string,
+  options: MountStaticStyleOptions = {}
+): MountedStaticStyleHandle {
+  const normalizedId = styleId.trim();
+  if (!normalizedId || /["\\`\r\n[\]]/u.test(normalizedId)) {
+    throw new Error(`mountStaticStyle 收到非法 styleId：${styleId}`);
+  }
+  const attrName = (options.attrName ?? "data-markdown-static-style").trim();
+  if (!/^[a-zA-Z_:][a-zA-Z0-9_.:-]*$/u.test(attrName)) {
+    throw new Error(`mountStaticStyle 收到非法 attrName：${attrName}`);
+  }
+  const { doc, head } = resolveBrowserDocument(options.document, "mountStaticStyle");
+  const selector = `style[${attrName}="${normalizedId}"]`;
+  const existing = Array.from(doc.querySelectorAll(selector));
+  let targetEl = existing.find((node) => node.getAttribute(attrName) === normalizedId) ?? existing[0];
+  if (!targetEl) {
+    targetEl = doc.createElement("style");
+    targetEl.setAttribute(attrName, normalizedId);
+    if (options.prepend && typeof head.insertBefore === "function") {
+      head.insertBefore(targetEl, head.firstChild ?? null);
+    } else {
+      head.appendChild(targetEl);
+    }
+  }
+  if (targetEl.textContent !== css) {
+    targetEl.textContent = css;
+  }
+  return {
+    styleId: normalizedId,
+    css,
+    element: targetEl,
+    unmount() {
+      targetEl.remove();
+    },
+  };
+}
+
 /**
  * 幂等在浏览器 DOM `<head>` 挂载指定主题的样式表：
  * - 将 `TAILWIND_PREFLIGHT_SAFE_CSS` 作为独立单例前置 `<style data-markdown-theme-preflight="true">` 插入，避免多主题重复注入与顺序覆写；
- * - 主题节点仅写入作用域化后的纯主题 CSS，内容未变化时跳过 `textContent` 重写以防无谓重排；
+ * - 主题节点仅写入作用域化后的纯主题 CSS（可选拼接 `extraCss`），内容未变化时跳过 `textContent` 重写以防无谓重排；
  * - 同页并存多套主题（如聊天流 `slate` + 弹窗报告 `formal-feasibility`）时，建议传 `exclusive: false` 或不同 `group`。
  */
 export function mountThemeStyle(
   themeId: string,
   options: MountThemeStyleOptions
 ): MountedThemeStyleHandle {
-  const doc =
-    options.document ??
-    (globalThis as unknown as { document?: ThemeStyleDocumentLike }).document;
-  if (!doc || !doc.head) {
-    throw new Error("mountThemeStyle 需要可用的 DOM document 与 document.head");
-  }
+  const { doc, head } = resolveBrowserDocument(options.document, "mountThemeStyle");
   const group = options.group ?? "default";
   const scopeEnabled = options.scopeToDataTheme ?? true;
   const includePreflight = options.includePreflightSafe ?? true;
   if (includePreflight) {
-    ensurePreflightStyle(doc, doc.head);
+    ensurePreflightStyle(doc, head);
   }
   const cssWithResolvedFonts =
     options.assetBaseUrl !== undefined
       ? resolveBrowserFontUrls(options.css, themeId, options.assetBaseUrl)
       : options.css;
-  const finalCss = scopeEnabled
+  const scopedBaseCss = scopeEnabled
     ? scopeCssToDataTheme(cssWithResolvedFonts, themeId)
     : cssWithResolvedFonts;
+  const rawExtra = options.extraCss ?? "";
+  const extraSection =
+    rawExtra && options.scopeExtraCss && scopeEnabled
+      ? scopeCssToDataTheme(rawExtra, themeId)
+      : rawExtra;
+  const finalCss = extraSection ? [scopedBaseCss, extraSection].filter(Boolean).join("\n") : scopedBaseCss;
 
   const existingNodes = Array.from(
     doc.querySelectorAll(`style[data-markdown-theme-group="${group}"]`)
@@ -117,7 +195,7 @@ export function mountThemeStyle(
     targetEl = doc.createElement("style");
     targetEl.setAttribute("data-markdown-theme", themeId);
     targetEl.setAttribute("data-markdown-theme-group", group);
-    doc.head.appendChild(targetEl);
+    head.appendChild(targetEl);
   }
   if (targetEl.textContent !== finalCss) {
     targetEl.textContent = finalCss;

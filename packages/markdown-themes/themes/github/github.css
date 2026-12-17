@@ -50,21 +50,32 @@ body {
 }
 
 #write {
-    max-width: 860px;
-	margin: 0 auto;
 	padding: 30px;
     padding-bottom: 100px;
 }
 
+#write.md-standalone {
+    max-width: 860px;
+	margin: 0 auto;
+}
+
 @media only screen and (min-width: 1400px) {
-	#write {
+	#write.md-standalone {
 		max-width: 1024px;
 	}
 }
 
 @media only screen and (min-width: 1800px) {
-	#write {
+	#write.md-standalone {
 		max-width: 1200px;
+	}
+}
+
+@media print {
+	#write.md-standalone {
+		width: auto;
+		max-width: none;
+		margin: 0;
 	}
 }
 

@@ -9,6 +9,12 @@ updated: 2026-12-11
 
 ## [Unreleased]
 
+## [0.7.3] - 2026-12-18
+
+- 完成 `typora-github`、`typora-pixyll`、`typora-whitey` 嵌入式定宽与 `margin: auto` 解耦，全部 15 套官方主题均支持嵌入式容器零定宽/居中泄漏并补齐 `#write.md-standalone` 打印重置；
+- `@tidaltolabs/markdown-themes/browser` 新增幂等单例 `mountStaticStyle()`，`mountTheme` / `mountThemeStyle` 支持 `extraCss` 与 `scopeExtraCss` 选项；
+- 随 `markdown-kit` 全生态锁步统一升版至 `0.7.3`。
+
 ## [0.7.2] - 2026-12-17
 
 - 移除 `slate/theme.css` 与 `typora-like/theme.css` 根 `#write` 的 `width: min(100%, 860px); margin: 0 auto;`，避免嵌入式聊天与工作台容器被强制定宽压窄；独立文档居中定宽迁至 `#write.md-standalone`，并同步补齐 `slate/print.css` 与 `typora-like/print.css` 的 `@media print` 复位选择器与生成 ESM 主题模块。

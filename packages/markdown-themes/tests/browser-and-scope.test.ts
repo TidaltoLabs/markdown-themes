@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { BUILTIN_THEME_IDS, resolveBrowserFontUrls, scopeCssToDataTheme, TAILWIND_PREFLIGHT_SAFE_CSS } from "../src/index.js";
 import {
+  mountStaticStyle,
   mountTheme,
   mountThemeStyle,
   type ThemeStyleDocumentLike,
@@ -74,6 +75,11 @@ function createFakeDocument(withInsertBefore = true): {
     querySelectorAll(selector: string) {
       if (selector.includes("data-markdown-theme-preflight")) {
         return nodes.filter((n) => n.getAttribute("data-markdown-theme-preflight") === "true");
+      }
+      const attrMatch = /^style\[([^=\]]+)="([^"]*)"\]$/u.exec(selector.trim());
+      if (attrMatch) {
+        const [, attr, val] = attrMatch;
+        return nodes.filter((n) => n.getAttribute(attr!) === val);
       }
       const m = /data-markdown-theme-group="([^"]+)"/.exec(selector);
       const grp = m ? m[1] : undefined;
@@ -198,7 +204,11 @@ describe("浏览器作用域注入 mountThemeStyle 与纯 ESM 主题导出", () 
 
   it("全部 15 套主题经 scopeCssToDataTheme 后不得遗留全局 body/html/裸标签或通配符选择器", () => {
     // 非选择器 @ 规则（@font-face/@keyframes/@page）允许原样存在，其余所有规则的顶层选择器必须以 [data-theme="<id>"] 开头
-    function assertAllRulesScoped(css: string, scopePrefix: string): void {
+    function assertAllRulesScoped(
+      css: string,
+      scopePrefix: string,
+      bareRootBodies?: string[]
+    ): void {
       let i = 0;
       while (i < css.length) {
         if (/\s/u.test(css[i]!)) {
@@ -266,16 +276,23 @@ describe("浏览器作用域注入 mountThemeStyle 与纯 ESM 主题导出", () 
         if (trimmed.startsWith("@")) {
           const atName = /^(@[a-z-]+)/iu.exec(trimmed)?.[1]?.toLowerCase() ?? "";
           if (["@media", "@supports", "@layer", "@container", "@document"].includes(atName)) {
-            assertAllRulesScoped(inner, scopePrefix);
+            assertAllRulesScoped(inner, scopePrefix, bareRootBodies);
           }
         } else {
-          // 剥离块内注释后校验逗号分隔的每一个选择器都以 scopePrefix 开头
+          // 剥离块内注释后校验逗号分隔的每一个选择器都以 scopePrefix 开头，同时收集裸根规则声明体
           const cleanHeader = header.replace(/\/\*[\s\S]*?\*\//gu, "");
+          let touchesBareRoot = false;
           for (const sel of cleanHeader.split(",")) {
             const s = sel.trim();
             if (s) {
               expect(s.startsWith(scopePrefix), `发现未作用域化选择器: "${s}" (${scopePrefix})`).toBe(true);
+              if (s === scopePrefix) {
+                touchesBareRoot = true;
+              }
             }
+          }
+          if (touchesBareRoot && bareRootBodies) {
+            bareRootBodies.push(inner);
           }
         }
         i = blockEnd + 1;
@@ -315,12 +332,43 @@ describe("浏览器作用域注入 mountThemeStyle 与纯 ESM 主题导出", () 
       expect(scopedPrint).toContain("width: auto;");
     }
 
+    // 嵌入式兼容性全量门禁：遍历全部 15 套官方主题，任何裸 [data-theme="<id>"] 规则块不得出现像素定宽或 auto 外边距居中
     for (const id of BUILTIN_THEME_IDS) {
       const mod = getBuiltinTheme(id);
       const scoped = scopeCssToDataTheme(mod.css, id);
       const prefix = `[data-theme="${id}"]`;
-      assertAllRulesScoped(scoped, prefix);
+      const bareRootBodies: string[] = [];
+      assertAllRulesScoped(scoped, prefix, bareRootBodies);
       expect(scoped).not.toMatch(/(^|[}{,;]\s*)(?:body|html)\b/imu);
+
+      for (const blockBody of bareRootBodies) {
+        expect(blockBody, `${id} 裸根规则不应含像素 width/max-width: ${blockBody}`).not.toMatch(
+          /(?:^|;)\s*(?:max-)?width\s*:\s*(?:min\([^)]*\d+px[^)]*\)|[^;]*\d+px)/iu
+        );
+        expect(blockBody, `${id} 裸根规则不应含 auto 水平居中外边距: ${blockBody}`).not.toMatch(
+          /margin(?:-(?:left|right|inline(?:-start|-end)?))?\s*:[^;]*\bauto\b/iu
+        );
+      }
+    }
+
+    // 校验拆离后的 5 套桌面宽幅主题保留 [data-theme="<id>"].md-standalone 独立文档定宽及 @media print 重置规则
+    for (const standaloneId of ["slate", "typora-like", "typora-github", "typora-pixyll", "typora-whitey"] as const) {
+      const mod = getBuiltinTheme(standaloneId);
+      const scopedTheme = scopeCssToDataTheme(mod.themeCss, standaloneId);
+      const escapedId = standaloneId.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
+      const standaloneBlocks = [
+        ...scopedTheme.matchAll(
+          new RegExp(`\\[data-theme="${escapedId}"\\]\\.md-standalone\\s*\\{([^}]*)\\}`, "gu")
+        ),
+      ].map((m) => m[1]!);
+      const combinedStandalone = standaloneBlocks.join("\n");
+      expect(combinedStandalone).toMatch(/(?:max-)?width\s*:\s*(?:min\([^)]*860px|\d+px)/u);
+      expect(combinedStandalone).toMatch(/margin\s*:\s*0\s+auto/u);
+
+      const scopedFull = scopeCssToDataTheme(mod.css, standaloneId);
+      expect(scopedFull).toMatch(
+        new RegExp(`@media\\s+print[\\s\\S]*\\[data-theme="${escapedId}"\\]\\.md-standalone\\s*\\{[^}]*max-width:\\s*none`, "u")
+      );
     }
 
     // 特别检查 @media print{body,#write{...}} 与 body.typora-export 等紧凑边界
@@ -417,5 +465,70 @@ describe("浏览器作用域注入 mountThemeStyle 与纯 ESM 主题导出", () 
     expect(strippedEdge).toContain("data:font/woff2;base64,AA==");
     expect(strippedEdge).toContain("@media print {}");
     expect(strippedEdge).toContain("/* c */");
+  });
+
+  it("mountStaticStyle 应支持幂等挂载、跳过重复写入、前置插入及 mountTheme extraCss", () => {
+    expect(() => mountStaticStyle("block-styler", ".a{}")).toThrow("DOM document");
+    expect(() => mountStaticStyle('bad"id', ".a{}")).toThrow("非法 styleId");
+    expect(() => mountStaticStyle("ok-id", ".a{}", { attrName: "bad attr" })).toThrow("非法 attrName");
+
+    const tracker = createFakeDocument(true);
+    const { doc, nodes } = tracker;
+
+    const existing = doc.createElement("style");
+    existing.setAttribute("data-existing", "1");
+    doc.head!.appendChild(existing);
+
+    const h1 = mountStaticStyle("block-styler", ".md-bs-callout { color: #111; }", {
+      document: doc,
+      prepend: true,
+    });
+    expect(nodes[0]).toBe(h1.element);
+    expect(nodes[0]!.getAttribute("data-markdown-static-style")).toBe("block-styler");
+    const w1 = tracker.writes;
+
+    // 相同内容幂等跳过 textContent 写入
+    const h2 = mountStaticStyle("block-styler", ".md-bs-callout { color: #111; }", { document: doc });
+    expect(h2.element).toBe(h1.element);
+    expect(tracker.writes).toBe(w1);
+
+    // 内容变化时覆盖并支持 unmount 清理
+    const h3 = mountStaticStyle("block-styler", ".md-bs-callout { color: #222; }", { document: doc });
+    expect(h3.element).toBe(h1.element);
+    expect(h3.element.textContent).toContain("#222");
+    h3.unmount();
+
+    // mountTheme extraCss：默认直拼；scopeExtraCss=true 时作用域化
+    const rawExtraHandle = mountTheme(slateTheme, {
+      document: doc,
+      extraCss: ".md-bs-callout { padding: 8px; }",
+    });
+    expect(rawExtraHandle.css).toContain("\n.md-bs-callout { padding: 8px; }");
+    expect(rawExtraHandle.css).not.toContain('[data-theme="slate"] .md-bs-callout');
+
+    const scopedExtraHandle = mountTheme(slateTheme, {
+      document: doc,
+      extraCss: ".md-bs-callout { padding: 12px; }",
+      scopeExtraCss: true,
+    });
+    expect(scopedExtraHandle.css).toContain('[data-theme="slate"] .md-bs-callout { padding: 12px; }');
+
+    // 无 insertBefore 的最简 mock head 下执行 prepend: true，回退 appendChild
+    const fallbackTracker = createFakeDocument(false);
+    const hFallback = mountStaticStyle("fallback-static", ".x { color: #000; }", {
+      document: fallbackTracker.doc,
+      prepend: true,
+      attrName: "data-custom-style",
+    });
+    expect(fallbackTracker.nodes).toHaveLength(1);
+    expect(hFallback.element.getAttribute("data-custom-style")).toBe("fallback-static");
+
+    // 空 head（firstChild 为 null）下执行 prepend: true
+    const emptyHeadTracker = createFakeDocument(true);
+    const hEmptyHead = mountStaticStyle("empty-prepend", ".y { color: #111; }", {
+      document: emptyHeadTracker.doc,
+      prepend: true,
+    });
+    expect(emptyHeadTracker.nodes).toEqual([hEmptyHead.element]);
   });
 });

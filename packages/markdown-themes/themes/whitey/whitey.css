@@ -3,7 +3,6 @@ html {
 }
 
 html, body {
-	margin: auto;
 	background: #fefefe;
 	-webkit-font-smoothing: antialiased;
 }
@@ -15,15 +14,18 @@ body {
 }
 
 #write {
-	max-width: 960px;
-	margin: 0 auto;
 	margin-bottom: 2em;
 	line-height: 1.53;
 	padding-top: 40px;
 }
 
+#write.md-standalone {
+	max-width: 960px;
+	margin: 0 auto;
+}
+
 @media only screen and (min-width: 1400px) {
-	#write {
+	#write.md-standalone {
 		max-width: 1100px;
 	}
 }
@@ -31,6 +33,11 @@ body {
 @media print {
 	html {
 		font-size: 13px;
+	}
+	#write.md-standalone {
+		width: auto;
+		max-width: none;
+		margin: 0;
 	}
 }
 
