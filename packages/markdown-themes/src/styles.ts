@@ -60,31 +60,44 @@ const CONDITIONAL_AT_RULES = new Set([
   "@document",
 ]);
 
+function skipCssComment(css: string, i: number): number {
+  const end = css.indexOf("*/", i + 2);
+  return end === -1 ? css.length : end + 2;
+}
+
+function advanceCssToken(
+  css: string,
+  i: number,
+  quote: string | null
+): { next: number; quote: string | null; skipped: boolean } {
+  const ch = css[i]!;
+  if (quote) {
+    if (ch === "\\") {
+      return { next: i + 2, quote, skipped: true };
+    }
+    return { next: i + 1, quote: ch === quote ? null : quote, skipped: true };
+  }
+  if (ch === '"' || ch === "'") {
+    return { next: i + 1, quote: ch, skipped: true };
+  }
+  if (ch === "/" && css[i + 1] === "*") {
+    return { next: skipCssComment(css, i), quote: null, skipped: true };
+  }
+  return { next: i, quote: null, skipped: false };
+}
+
 function findClosingDelimiter(css: string, startIndex: number, openChar: string, closeChar: string): number {
   let i = startIndex;
   let depth = 0;
   let quote: string | null = null;
   while (i < css.length) {
+    const step = advanceCssToken(css, i, quote);
+    quote = step.quote;
+    if (step.skipped) {
+      i = step.next;
+      continue;
+    }
     const ch = css[i]!;
-    if (quote) {
-      if (ch === "\\") {
-        i += 2;
-        continue;
-      }
-      if (ch === quote) quote = null;
-      i += 1;
-      continue;
-    }
-    if (ch === '"' || ch === "'") {
-      quote = ch;
-      i += 1;
-      continue;
-    }
-    if (ch === "/" && css[i + 1] === "*") {
-      const end = css.indexOf("*/", i + 2);
-      i = end === -1 ? css.length : end + 2;
-      continue;
-    }
     if (ch === openChar) {
       depth += 1;
     } else if (ch === closeChar) {
@@ -126,14 +139,10 @@ function splitAndScopeSelectorList(selectorList: string, scopeSelector: string):
   let quote: string | null = null;
 
   const pushSegment = (rawSeg: string): void => {
-    const match = /^((?:\s|\/\*[\s\S]*?\*\/)*)([\s\S]*?)((?:\s|\/\*[\s\S]*?\*\/)*)$/u.exec(rawSeg);
-    if (!match) {
-      parts.push(rawSeg);
-      return;
-    }
-    const lead = match[1] ?? "";
-    const core = match[2] ?? "";
-    const trail = match[3] ?? "";
+    const match = /^((?:\s|\/\*[\s\S]*?\*\/)*)([\s\S]*?)((?:\s|\/\*[\s\S]*?\*\/)*)$/u.exec(rawSeg)!;
+    const lead = match[1]!;
+    const core = match[2]!;
+    const trail = match[3]!;
     if (!core) {
       parts.push(rawSeg);
       return;
@@ -142,26 +151,13 @@ function splitAndScopeSelectorList(selectorList: string, scopeSelector: string):
   };
 
   while (i < selectorList.length) {
+    const step = advanceCssToken(selectorList, i, quote);
+    quote = step.quote;
+    if (step.skipped) {
+      i = step.next;
+      continue;
+    }
     const ch = selectorList[i]!;
-    if (quote) {
-      if (ch === "\\") {
-        i += 2;
-        continue;
-      }
-      if (ch === quote) quote = null;
-      i += 1;
-      continue;
-    }
-    if (ch === '"' || ch === "'") {
-      quote = ch;
-      i += 1;
-      continue;
-    }
-    if (ch === "/" && selectorList[i + 1] === "*") {
-      const end = selectorList.indexOf("*/", i + 2);
-      i = end === -1 ? selectorList.length : end + 2;
-      continue;
-    }
     if (ch === "(") parenDepth += 1;
     else if (ch === ")" && parenDepth > 0) parenDepth -= 1;
     else if (ch === "[") bracketDepth += 1;
@@ -188,13 +184,9 @@ function rewriteScopedCssBlock(css: string, scopeSelector: string): string {
       continue;
     }
     if (css[i] === "/" && css[i + 1] === "*") {
-      const end = css.indexOf("*/", i + 2);
-      if (end === -1) {
-        out += css.slice(i);
-        break;
-      }
-      out += css.slice(i, end + 2);
-      i = end + 2;
+      const next = skipCssComment(css, i);
+      out += css.slice(i, next);
+      i = next;
       continue;
     }
 
@@ -204,26 +196,13 @@ function rewriteScopedCssBlock(css: string, scopeSelector: string): string {
     let parenDepth = 0;
     let terminator = "";
     while (i < css.length) {
+      const step = advanceCssToken(css, i, quote);
+      quote = step.quote;
+      if (step.skipped) {
+        i = step.next;
+        continue;
+      }
       const ch = css[i]!;
-      if (quote) {
-        if (ch === "\\") {
-          i += 2;
-          continue;
-        }
-        if (ch === quote) quote = null;
-        i += 1;
-        continue;
-      }
-      if (ch === '"' || ch === "'") {
-        quote = ch;
-        i += 1;
-        continue;
-      }
-      if (ch === "/" && css[i + 1] === "*") {
-        const end = css.indexOf("*/", i + 2);
-        i = end === -1 ? css.length : end + 2;
-        continue;
-      }
       if (ch === "(") parenDepth += 1;
       else if (ch === ")" && parenDepth > 0) parenDepth -= 1;
       else if (parenDepth === 0 && (ch === "{" || ch === ";")) {
@@ -249,8 +228,8 @@ function rewriteScopedCssBlock(css: string, scopeSelector: string): string {
     const trimmedHeader = header.trimStart();
 
     if (trimmedHeader.startsWith("@")) {
-      const atName = /^(@[a-z-]+)/iu.exec(trimmedHeader)?.[1]?.toLowerCase() ?? "";
-      if (CONDITIONAL_AT_RULES.has(atName)) {
+      const atMatch = /^(@[a-z-]+)/iu.exec(trimmedHeader);
+      if (atMatch && CONDITIONAL_AT_RULES.has(atMatch[1]!.toLowerCase())) {
         out += `${header}{${rewriteScopedCssBlock(inner, scopeSelector)}}`;
       } else {
         // @font-face / @keyframes / @page / @property 等非选择器块原样保留
@@ -311,33 +290,27 @@ export function resolveBrowserFontUrls(css: string, themeId: string, assetBaseUr
   let i = 0;
   while (i < css.length) {
     if (css[i] === "/" && css[i + 1] === "*") {
-      const end = css.indexOf("*/", i + 2);
-      if (end === -1) {
-        out += css.slice(i);
-        break;
-      }
-      out += css.slice(i, end + 2);
-      i = end + 2;
+      const next = skipCssComment(css, i);
+      out += css.slice(i, next);
+      i = next;
       continue;
     }
-    if (css[i] === "@" && css.slice(i, i + 10).toLowerCase().startsWith("@font-face")) {
-      const braceStart = css.indexOf("{", i);
-      if (braceStart !== -1) {
-        const between = css.slice(i, braceStart);
-        if (/^@font-face\b\s*$/iu.test(between)) {
-          const braceEnd = findClosingDelimiter(css, braceStart, "{", "}");
-          const blockBody = css.slice(braceStart + 1, braceEnd);
-          const hasUnresolvableUrl = /url\(\s*['"]?\s*(?:theme-shared:|\.\/)/iu.test(blockBody);
-          if (hasUnresolvableUrl) {
-            i = braceEnd + 1;
-            if (css[i] === "\r") i += 1;
-            if (css[i] === "\n") i += 1;
-            continue;
-          }
-          out += css.slice(i, braceEnd + 1);
+    if (css[i] === "@") {
+      const fontMatch = /^@font-face\b\s*\{/iu.exec(css.slice(i));
+      if (fontMatch) {
+        const braceStart = i + fontMatch[0].length - 1;
+        const braceEnd = findClosingDelimiter(css, braceStart, "{", "}");
+        const blockBody = css.slice(braceStart + 1, braceEnd);
+        if (/url\(\s*['"]?\s*(?:theme-shared:|\.\/)/iu.test(blockBody)) {
           i = braceEnd + 1;
+          while (css[i] === "\r" || css[i] === "\n") {
+            i += 1;
+          }
           continue;
         }
+        out += css.slice(i, braceEnd + 1);
+        i = braceEnd + 1;
+        continue;
       }
     }
     out += css[i];

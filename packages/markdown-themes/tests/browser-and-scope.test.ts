@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BUILTIN_THEME_IDS, scopeCssToDataTheme, TAILWIND_PREFLIGHT_SAFE_CSS } from "../src/index.js";
+import { BUILTIN_THEME_IDS, resolveBrowserFontUrls, scopeCssToDataTheme, TAILWIND_PREFLIGHT_SAFE_CSS } from "../src/index.js";
 import {
   mountTheme,
   mountThemeStyle,
@@ -323,5 +323,69 @@ describe("浏览器作用域注入 mountThemeStyle 与纯 ESM 主题导出", () 
       assetBaseUrl: "/static/themes",
     });
     expect(ghMapped.css).toContain('url("/static/themes/typora-github/github/open-sans-v17-latin-ext_latin-regular.woff2")');
+  });
+
+  it("应完整覆盖 CSS 作用域重写与字体解析的注释、转义、嵌套括号与残片边缘分支", () => {
+    const tracker = createFakeDocument(true);
+    // 直接调用 mountThemeStyle 并显式传入 assetBaseUrl（覆盖 browser.ts 分支）
+    const directStyle = mountThemeStyle("slate", {
+      css: '@font-face { src: url("theme-shared:f.woff2"); } #write { color: red; }',
+      assetBaseUrl: "/cdn/themes/",
+      document: tracker.doc,
+    });
+    expect(directStyle.css).toContain('url("/cdn/themes/_shared/f.woff2")');
+
+    // scopeCssToDataTheme 边缘语法：@charset/@layer 分号语句、未闭合注释、块注释、转义引号字符串、括号/方括号逗号、空段与尾部残片
+    const complexCss = [
+      '/* top comment */',
+      '@charset "UTF-8";',
+      '@layer base, components;',
+      '@keyframes fade { from { opacity: 0; } to { opacity: 1; } }',
+      '@media screen and (min-width: 10px) { a[title="x\\"y,z"], :is(h1, h2), , p /* inline */ { content: "/*not-comment*/{a}"; } }',
+      'body > #write { color: #111; }',
+      '/* dangling-comment',
+    ].join("\n");
+    const scopedComplex = scopeCssToDataTheme(complexCss, "slate");
+    expect(scopedComplex).toContain('@charset "UTF-8";');
+    expect(scopedComplex).toContain("@keyframes fade { from { opacity: 0; } to { opacity: 1; } }");
+    expect(scopedComplex).toContain('[data-theme="slate"] a[title="x\\"y,z"]');
+    expect(scopedComplex).toContain('[data-theme="slate"] :is(h1, h2)');
+    expect(scopedComplex).toContain('[data-theme="slate"] { color: #111; }');
+    expect(scopedComplex).toContain("/* dangling-comment");
+
+    // 覆盖 header 内未闭合注释、引号转义与未结束尾部字符，以及 @ 非字母头块、未闭合 {} 等边界
+    expect(scopeCssToDataTheme('p /* c */ { color: red; }', "s")).toContain('[data-theme="s"] p /* c */');
+    expect(scopeCssToDataTheme('p[a="1\\"2"]/* unclosed', "s")).toContain('p[a="1\\"2"]');
+    expect(scopeCssToDataTheme('dangling-without-brace', "s")).toBe("dangling-without-brace");
+    expect(scopeCssToDataTheme('@ { color: red; }', "s")).toBe('@ { color: red; }');
+    expect(scopeCssToDataTheme('p { /* c */ color: "a\\"b" /* unclosed', "s")).toContain('[data-theme="s"] p');
+
+    // resolveBrowserFontUrls 带 assetBaseUrl 时保留外部/空路径，仅映射有效相对或共享路径
+    const mappedEdge = resolveBrowserFontUrls(
+      [
+        '@font-face { src: url("theme-shared:official-fonts/a.woff2"); }',
+        '@font-face { src: url("./local/b.woff2"); }',
+        '@font-face { src: url("https://cdn.example.com/c.woff2"); }',
+        '@font-face { src: url("theme-shared:"); }',
+        '@font-face { src: url("./"); }',
+      ].join("\n"),
+      "slate",
+      "/assets/"
+    );
+    expect(mappedEdge).toContain('url("/assets/_shared/official-fonts/a.woff2")');
+    expect(mappedEdge).toContain('url("/assets/slate/local/b.woff2")');
+    expect(mappedEdge).toContain('url("https://cdn.example.com/c.woff2")');
+    expect(mappedEdge).toContain('url("theme-shared:")');
+    expect(mappedEdge).toContain('url("./")');
+
+    // resolveBrowserFontUrls 无 assetBaseUrl：保留合法 data: 字体与注释，剥离含 \r\n 的不可解析字体块，忽略非 @font-face
+    const strippedEdge = resolveBrowserFontUrls(
+      '/* c */\n@font-face { src: url("theme-shared:a.woff2"); }\r\n@font-face { src: url("data:font/woff2;base64,AA=="); }\n@media print {}\n#write { color: #111; }',
+      "slate"
+    );
+    expect(strippedEdge).not.toContain("theme-shared:");
+    expect(strippedEdge).toContain("data:font/woff2;base64,AA==");
+    expect(strippedEdge).toContain("@media print {}");
+    expect(strippedEdge).toContain("/* c */");
   });
 });
