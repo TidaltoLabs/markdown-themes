@@ -8,7 +8,7 @@ export const typoraWhiteyTheme: BuiltinThemeModule = {
   "manifestVersion": 1,
   "id": "typora-whitey",
   "name": "Whitey",
-  "version": "0.7.3",
+  "version": "0.7.4",
   "description": "第三方导入的 Whitey 风格主题。",
   "author": "Typora",
   "license": "第三方资源，见 themes/THEME_NOTICE.md",

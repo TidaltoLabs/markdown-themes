@@ -8,7 +8,7 @@ export const redBriefingTheme: BuiltinThemeModule = {
   "manifestVersion": 1,
   "id": "red-briefing",
   "name": "政企红头·纪要简报",
-  "version": "0.7.3",
+  "version": "0.7.4",
   "description": "面向工作简报、会议纪要和内部信息专报的红色报头主题，强调期号、编发单位和签发信息。",
   "author": "morphdoc contributors",
   "license": "项目自有",

@@ -8,7 +8,7 @@ export const slateTheme: BuiltinThemeModule = {
   "manifestVersion": 1,
   "id": "slate",
   "name": "Slate",
-  "version": "0.7.3",
+  "version": "0.7.4",
   "description": "现代石板蓝灰风格主题，适用于技术文档、分析报告与知识库阅读。",
   "author": "TidaltoLabs",
   "license": "Apache-2.0",

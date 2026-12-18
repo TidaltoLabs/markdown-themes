@@ -9,6 +9,11 @@ updated: 2026-12-11
 
 ## [Unreleased]
 
+## [0.7.4] - 2026-12-18
+
+- 为 `@tidaltolabs/markdown-themes`（`["./themes/**/*.css"]`）与 `@tidaltolabs/markdown-theme-assets`（`false`）补齐精确 `sideEffects` 声明以优化 ESM 按需引入 Tree-shaking 体积；
+- 随 `markdown-kit` 全生态锁步统一升版至 `0.7.4`。
+
 ## [0.7.3] - 2026-12-18
 
 - 完成 `typora-github`、`typora-pixyll`、`typora-whitey` 嵌入式定宽与 `margin: auto` 解耦，全部 15 套官方主题均支持嵌入式容器零定宽/居中泄漏并补齐 `#write.md-standalone` 打印重置；

@@ -8,7 +8,7 @@ export const formalFeasibilityTheme: BuiltinThemeModule = {
   "manifestVersion": 1,
   "id": "formal-feasibility",
   "name": "政企正式·可研报告",
-  "version": "0.7.3",
+  "version": "0.7.4",
   "description": "面向项目建议书和可行性研究报告的正式封面与章节排版主题。",
   "author": "morphdoc contributors",
   "license": "项目自有",
