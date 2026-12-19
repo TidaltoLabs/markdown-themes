@@ -42,4 +42,40 @@ describe("Node 主题文件读取与内置主题全量注册", () => {
     const css = await customEngine.getCss("slate");
     expect(css.length).toBeGreaterThan(20);
   });
+
+  it("支持自定义 bundledRoot 并自动跳过 _shared 等下划线目录", async () => {
+    const root = mkdtempSync(join(tmpdir(), "md-themes-bundled-"));
+    try {
+      mkdirSync(join(root, "_shared"), { recursive: true });
+      mkdirSync(join(root, "custom-builtin"), { recursive: true });
+      writeFileSync(join(root, "_shared", "fonts.css"), "/* shared */", "utf8");
+      writeFileSync(
+        join(root, "custom-builtin", "theme.json"),
+        JSON.stringify({
+          manifestVersion: 1,
+          id: "custom-builtin",
+          name: "自定义内置主题",
+          version: "1.0.0",
+          description: "测试自定义内置根目录",
+          author: "TidaltoLabs",
+          license: "Apache-2.0",
+          category: "general",
+          domPreset: "generic",
+          defaultFontSize: "14px",
+          supportedFeatures: ["table"],
+          compatibleProfiles: ["project-report"],
+          entry: "theme.css",
+          bundled: true
+        }),
+        "utf8"
+      );
+      writeFileSync(join(root, "custom-builtin", "theme.css"), "body{font-size:12pt}", "utf8");
+
+      const engine = await loadBuiltinThemes({ bundledRoot: root });
+      expect(engine.list().map((m) => m.id)).toEqual(["custom-builtin"]);
+      expect(await engine.getCss("custom-builtin")).toContain("12pt");
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
 });

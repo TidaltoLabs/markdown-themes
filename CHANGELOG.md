@@ -7,6 +7,11 @@ updated: 2026-12-11
 
 # Markdown Themes 变更记录
 
+## [0.8.1] - 2026-12-19
+
+- `loadBuiltinThemes` 新增可选 `bundledRoot?: string`（空串自动回退包内置目录），扫描内置主题目录时跳过 `_` 前缀共享目录，并在自定义 `bundledRoot` 下跳过缺少 `theme.json` 的普通子目录。
+- 全 14 仓锁步对齐 `v0.8.1`。
+
 ## [0.8.0] - 2026-12-19
 
 ### 新增

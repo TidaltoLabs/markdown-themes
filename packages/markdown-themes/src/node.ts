@@ -81,6 +81,8 @@ export interface LoadThemesOptions {
   engine?: ThemeEngine<ThemeManifest>;
   /** 静态资源 URL 构造函数 */
   assetUrl?: (themeId: string, path: string) => string;
+  /** 可选自定义内置主题根目录（供桌面打包态或测试覆写，缺省使用包内置目录） */
+  bundledRoot?: string | undefined;
 }
 
 export interface LoadLocalThemesOptions extends LoadThemesOptions {
@@ -91,20 +93,29 @@ export interface LoadLocalThemesOptions extends LoadThemesOptions {
 }
 
 /**
- * 一键扫描并注册全部 15 套内置主题到指定（或新建）主题引擎实例。
+ * 一键扫描并注册全部内置主题到指定（或新建）主题引擎实例（自动跳过 `_` 开头的共享资源目录）。
  */
 export async function loadBuiltinThemes(options?: LoadThemesOptions): Promise<ThemeEngine<ThemeManifest>> {
   const engine = options?.engine ?? createThemeEngine<ThemeManifest>();
   const assetUrl = options?.assetUrl ?? ((themeId, path) => `/themes/${themeId}/${path}`);
-  const root = getBuiltinThemesRoot();
+  const customRoot = options?.bundledRoot?.trim();
+  const root = customRoot || getBuiltinThemesRoot();
   const entries = (await readdir(root, { withFileTypes: true }))
-    .filter((entry) => entry.isDirectory())
+    .filter((entry) => entry.isDirectory() && !entry.name.startsWith("_"))
     .map((entry) => entry.name)
     .sort();
 
   for (const dirName of entries) {
     const themeDir = join(root, dirName);
-    const manifestPath = await resolveThemeFile(themeDir, "theme.json");
+    let manifestPath: string;
+    try {
+      manifestPath = await resolveThemeFile(themeDir, "theme.json");
+    } catch (error) {
+      if (customRoot && (error as NodeJS.ErrnoException).code === "ENOENT") {
+        continue;
+      }
+      throw error;
+    }
     const manifest = parseThemeManifest(JSON.parse(await readFile(manifestPath, "utf8")));
     engine.register({
       manifest,
