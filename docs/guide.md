@@ -20,7 +20,7 @@
 为确保主题包即使在离线电子公文或无外网 Docker 容器内渲染也不会请求未知外网资源：
 - **相对路径规范化（`normalizeThemePath`）**：拦截绝对路径 `/...`、`..` 父级跳脱、空字节 `\0` 与未知协议 URL（如 `http:`/`https:`/`file:`）；
 - **`theme-shared:` 共享字体协议**：仅当 `definition.sharedAssets === true` 时允许通过 `url("theme-shared:fonts/...")` 引用 `@tidaltolabs/markdown-theme-assets` 的共享资产，并通过 `assetUrl("_shared", path)` 交由宿主统一路由映射；
-- **Node 端安全读取**：`@tidaltolabs/markdown-themes-engine/node` 提供 `resolveThemeFile` 与 `readThemeCss`，严格检验 `realpath` 归属。
+- **Node 端安全读取**：`@tidaltolabs/markdown-themes/node` 提供 `loadBuiltinThemes`、`loadLocalThemes`、`resolveThemeFile` 与 `readThemeCss`，严格检验 `realpath` 归属。
 
 ---
 
