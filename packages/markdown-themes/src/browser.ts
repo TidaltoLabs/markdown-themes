@@ -1,5 +1,88 @@
 import type { BuiltinThemeModule } from "./schema.js";
-import { resolveBrowserFontUrls, scopeCssToDataTheme, TAILWIND_PREFLIGHT_SAFE_CSS } from "./styles.js";
+import {
+  normalizeThemePath,
+  resolveBrowserFontUrls,
+  scopeCssToDataTheme,
+  TAILWIND_PREFLIGHT_SAFE_CSS
+} from "./styles.js";
+
+export {
+  normalizeThemePath,
+  resolveBrowserFontUrls,
+  scopeCssToDataTheme,
+  TAILWIND_PREFLIGHT_SAFE_CSS
+};
+
+/** `mountThemeStyle` 作用域 CSS 模块级缓存上限 */
+const MAX_SCOPED_STYLE_CACHE_ENTRIES = 128;
+const scopedStyleCache = new Map<string, string>();
+
+/** 清空浏览器端 `mountThemeStyle` 作用域重写缓存（供测试或热重载使用）。 */
+export function clearMountedThemeStyleCache(): void {
+  scopedStyleCache.clear();
+}
+
+/** 使用双 32 位 FNV-1a 哈希生成轻量缓存键，避免将完整 CSS 原文驻留为 Map Key */
+function hashStyleCacheKey(parts: readonly string[]): string {
+  let h1 = 0x811c9dc5;
+  let h2 = 0x01000193;
+  for (let p = 0; p < parts.length; p += 1) {
+    const str = parts[p]!;
+    for (let i = 0; i < str.length; i += 1) {
+      const ch = str.charCodeAt(i);
+      h1 ^= ch;
+      h1 = Math.imul(h1, 0x01000193);
+      h2 ^= ch + p;
+      h2 = Math.imul(h2, 0x85ebca6b);
+    }
+    h1 ^= 0xff;
+    h1 = Math.imul(h1, 0x01000193);
+  }
+  return `${(h1 >>> 0).toString(36)}:${(h2 >>> 0).toString(36)}:${parts.reduce((sum, s) => sum + s.length, 0)}`;
+}
+
+function getOrComputeScopedStyle(
+  themeId: string,
+  options: Pick<MountThemeStyleOptions, "css" | "scopeToDataTheme" | "assetBaseUrl" | "extraCss" | "scopeExtraCss">
+): string {
+  const scopeEnabled = options.scopeToDataTheme ?? true;
+  const scopeExtra = Boolean(options.scopeExtraCss && scopeEnabled);
+  const rawExtra = options.extraCss ?? "";
+  const cacheKey = hashStyleCacheKey([
+    themeId,
+    scopeEnabled ? "1" : "0",
+    options.assetBaseUrl ?? "",
+    scopeExtra ? "1" : "0",
+    options.css,
+    rawExtra
+  ]);
+  const cached = scopedStyleCache.get(cacheKey);
+  if (cached !== undefined) {
+    // LRU：刷新命中条目顺序
+    scopedStyleCache.delete(cacheKey);
+    scopedStyleCache.set(cacheKey, cached);
+    return cached;
+  }
+
+  const cssWithResolvedFonts =
+    options.assetBaseUrl !== undefined
+      ? resolveBrowserFontUrls(options.css, themeId, options.assetBaseUrl)
+      : options.css;
+  const scopedBaseCss = scopeEnabled
+    ? scopeCssToDataTheme(cssWithResolvedFonts, themeId)
+    : cssWithResolvedFonts;
+  const extraSection =
+    rawExtra && scopeExtra
+      ? scopeCssToDataTheme(rawExtra, themeId)
+      : rawExtra;
+  const finalCss = extraSection ? [scopedBaseCss, extraSection].filter(Boolean).join("\n") : scopedBaseCss;
+
+  if (scopedStyleCache.size >= MAX_SCOPED_STYLE_CACHE_ENTRIES) {
+    scopedStyleCache.delete(scopedStyleCache.keys().next().value as string);
+  }
+  scopedStyleCache.set(cacheKey, finalCss);
+  return finalCss;
+}
 
 /** 最小 DOM 样式元素接口 */
 export interface ThemeStyleElementLike {
@@ -159,24 +242,11 @@ export function mountThemeStyle(
 ): MountedThemeStyleHandle {
   const { doc, head } = resolveBrowserDocument(options.document, "mountThemeStyle");
   const group = options.group ?? "default";
-  const scopeEnabled = options.scopeToDataTheme ?? true;
   const includePreflight = options.includePreflightSafe ?? true;
   if (includePreflight) {
     ensurePreflightStyle(doc, head);
   }
-  const cssWithResolvedFonts =
-    options.assetBaseUrl !== undefined
-      ? resolveBrowserFontUrls(options.css, themeId, options.assetBaseUrl)
-      : options.css;
-  const scopedBaseCss = scopeEnabled
-    ? scopeCssToDataTheme(cssWithResolvedFonts, themeId)
-    : cssWithResolvedFonts;
-  const rawExtra = options.extraCss ?? "";
-  const extraSection =
-    rawExtra && options.scopeExtraCss && scopeEnabled
-      ? scopeCssToDataTheme(rawExtra, themeId)
-      : rawExtra;
-  const finalCss = extraSection ? [scopedBaseCss, extraSection].filter(Boolean).join("\n") : scopedBaseCss;
+  const finalCss = getOrComputeScopedStyle(themeId, options);
 
   const existingNodes = Array.from(
     doc.querySelectorAll(`style[data-markdown-theme-group="${group}"]`)

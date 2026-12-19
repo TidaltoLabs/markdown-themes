@@ -29,8 +29,13 @@ export {
 };
 export type { BuiltinThemeId, BuiltinThemeModule, ThemeDefinition, ThemeManifest };
 
+export interface ThemeEngineRegisterOptions {
+  /** 是否允许覆盖已注册的同名主题，默认 false（保持重复 ID 抛错兼容） */
+  override?: boolean;
+}
+
 export interface ThemeEngine<Manifest extends ThemeManifest = ThemeManifest> {
-  register(definition: ThemeDefinition<Manifest>): void;
+  register(definition: ThemeDefinition<Manifest>, options?: ThemeEngineRegisterOptions): void;
   setDefault(id: string): void;
   resolve(id?: string): ThemeDefinition<Manifest>;
   list(): Manifest[];
@@ -56,12 +61,12 @@ export function createThemeEngine<Manifest extends ThemeManifest = ThemeManifest
   }
 
   return {
-    register(definition: ThemeDefinition<Manifest>) {
+    register(definition: ThemeDefinition<Manifest>, options?: ThemeEngineRegisterOptions) {
       const validated = parseThemeManifest(definition.manifest);
       if (!normalizeThemePath(validated.entry)) {
         throw new Error("主题清单版本、ID 或入口无效：entry 不能为空");
       }
-      if (definitions.has(validated.id)) {
+      if (definitions.has(validated.id) && !options?.override) {
         throw new Error(`主题 ID 重复：${validated.id}`);
       }
       definitions.set(validated.id, {

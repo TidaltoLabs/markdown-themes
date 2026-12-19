@@ -7,6 +7,16 @@ updated: 2026-12-11
 
 # Markdown Themes 变更记录
 
+## [0.8.0] - 2026-12-19
+
+### 新增
+- `ThemeEngine.register(def, { override? })` 支持运行时注册与受控覆盖。
+- `./node` 新增 `getThemeAssetContentType`、`readThemeAsset` 与 `loadLocalThemes`（严格 `realpath` 防越界与根目录自环拦截）。
+- 新增零 `zod` 子路径 `./styles`，并在 `./browser` 重导出零 `zod` 样式辅助函数。
+
+### 优化与修复
+- `mountThemeStyle` 引入 128 条 LRU 作用域缓存（双 32 位 FNV-1a 哈希键）并导出 `clearMountedThemeStyleCache()`。
+
 ## [Unreleased]
 
 ## [0.7.4] - 2026-12-18
