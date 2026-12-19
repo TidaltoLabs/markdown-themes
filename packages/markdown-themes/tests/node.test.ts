@@ -43,11 +43,13 @@ describe("Node 主题文件读取与内置主题全量注册", () => {
     expect(css.length).toBeGreaterThan(20);
   });
 
-  it("支持自定义 bundledRoot 并自动跳过 _shared 等下划线目录", async () => {
+  it("支持自定义 bundledRoot 并自动跳过 _shared 等下划线目录与无 theme.json 子目录", async () => {
     const root = mkdtempSync(join(tmpdir(), "md-themes-bundled-"));
     try {
       mkdirSync(join(root, "_shared"), { recursive: true });
+      mkdirSync(join(root, "assets"), { recursive: true });
       mkdirSync(join(root, "custom-builtin"), { recursive: true });
+      mkdirSync(join(root, "broken-manifest"), { recursive: true });
       writeFileSync(join(root, "_shared", "fonts.css"), "/* shared */", "utf8");
       writeFileSync(
         join(root, "custom-builtin", "theme.json"),
@@ -70,10 +72,19 @@ describe("Node 主题文件读取与内置主题全量注册", () => {
         "utf8"
       );
       writeFileSync(join(root, "custom-builtin", "theme.css"), "body{font-size:12pt}", "utf8");
+      // 将 theme.json 建为目录以触发非 ENOENT 错误，覆盖严格抛错分支
+      mkdirSync(join(root, "broken-manifest", "theme.json"), { recursive: true });
+
+      await expect(loadBuiltinThemes({ bundledRoot: root })).rejects.toThrow("不是文件");
+      rmSync(join(root, "broken-manifest"), { recursive: true, force: true });
 
       const engine = await loadBuiltinThemes({ bundledRoot: root });
       expect(engine.list().map((m) => m.id)).toEqual(["custom-builtin"]);
       expect(await engine.getCss("custom-builtin")).toContain("12pt");
+
+      // 空串回退至内置主题根目录
+      const fallbackEngine = await loadBuiltinThemes({ bundledRoot: "   " });
+      expect(fallbackEngine.list().length).toBe(BUILTIN_THEME_IDS.length);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
