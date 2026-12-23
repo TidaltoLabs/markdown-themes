@@ -1,6 +1,6 @@
 {
   "name": "@tidaltolabs/markdown-themes",
-  "version": "0.8.2",
+  "version": "0.9.0",
   "description": "Markdown 主题引擎、ThemeManifest Zod 契约、作用域样式注入与 15 套官方内置排版主题（与可选静态资产包协同）",
   "license": "Apache-2.0",
   "author": "TidaltoLabs",

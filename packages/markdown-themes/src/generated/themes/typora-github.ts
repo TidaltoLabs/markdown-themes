@@ -8,7 +8,7 @@ export const typoraGithubTheme: BuiltinThemeModule = {
   "manifestVersion": 1,
   "id": "typora-github",
   "name": "GitHub",
-  "version": "0.8.2",
+  "version": "0.9.0",
   "description": "第三方导入的 GitHub 风格主题。",
   "author": "Typora",
   "license": "第三方资源，见 themes/THEME_NOTICE.md",

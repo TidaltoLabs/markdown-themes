@@ -8,7 +8,7 @@ export const tenderBlindTheme: BuiltinThemeModule = {
   "manifestVersion": 1,
   "id": "tender-blind",
   "name": "标书正式·技术暗标",
-  "version": "0.8.2",
+  "version": "0.9.0",
   "description": "面向技术暗标的纯黑白匿名主题，自动隐藏封面中的投标人和代表字段。",
   "author": "morphdoc contributors",
   "license": "项目自有",

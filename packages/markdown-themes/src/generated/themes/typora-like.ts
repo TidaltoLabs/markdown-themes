@@ -8,7 +8,7 @@ export const typoraLikeTheme: BuiltinThemeModule = {
   "manifestVersion": 1,
   "id": "typora-like",
   "name": "Clean",
-  "version": "0.8.2",
+  "version": "0.9.0",
   "description": "项目自有的简洁技术文档主题，不复制 Typora 官方主题代码。",
   "author": "morphdoc contributors",
   "license": "项目自有",
