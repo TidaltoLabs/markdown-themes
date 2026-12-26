@@ -8,7 +8,7 @@ export const tenderClassicTheme: BuiltinThemeModule = {
   "manifestVersion": 1,
   "id": "tender-classic",
   "name": "标书正式·经典黑白",
-  "version": "0.9.0",
+  "version": "0.9.2",
   "description": "适用于投标文件、响应文件和技术方案的经典黑白正式主题。",
   "author": "morphdoc contributors",
   "license": "项目自有",

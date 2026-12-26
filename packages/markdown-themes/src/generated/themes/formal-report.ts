@@ -8,7 +8,7 @@ export const formalReportTheme: BuiltinThemeModule = {
   "manifestVersion": 1,
   "id": "formal-report",
   "name": "政企正式·工作报告",
-  "version": "0.9.0",
+  "version": "0.9.2",
   "description": "适用于工作总结、年度报告和专题汇报的稳重政务蓝灰主题。",
   "author": "morphdoc contributors",
   "license": "项目自有",

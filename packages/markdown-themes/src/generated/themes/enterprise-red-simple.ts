@@ -8,7 +8,7 @@ export const enterpriseRedSimpleTheme: BuiltinThemeModule = {
   "manifestVersion": 1,
   "id": "enterprise-red-simple",
   "name": "政企红头·企业简版",
-  "version": "0.9.0",
+  "version": "0.9.2",
   "description": "适合企业通知、制度和内部发文的简洁红头主题，保留识别度并降低机关公文的复杂度。",
   "author": "morphdoc contributors",
   "license": "项目自有",

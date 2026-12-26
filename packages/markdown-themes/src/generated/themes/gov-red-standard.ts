@@ -8,7 +8,7 @@ export const govRedStandardTheme: BuiltinThemeModule = {
   "manifestVersion": 1,
   "id": "gov-red-standard",
   "name": "政企红头·标准文件",
-  "version": "0.9.0",
+  "version": "0.9.2",
   "description": "参照党政机关公文版式设计的标准红头文件主题，包含发文机关标志、发文字号、落款和黑色版记。",
   "author": "morphdoc contributors",
   "license": "项目自有",

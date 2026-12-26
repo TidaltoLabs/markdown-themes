@@ -8,7 +8,7 @@ export const typoraPixyllTheme: BuiltinThemeModule = {
   "manifestVersion": 1,
   "id": "typora-pixyll",
   "name": "Pixyll",
-  "version": "0.9.0",
+  "version": "0.9.2",
   "description": "第三方导入的 Pixyll 风格主题。",
   "author": "Typora",
   "license": "第三方资源，见 themes/THEME_NOTICE.md",
